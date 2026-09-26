@@ -31,14 +31,13 @@ class TestController extends Controller
         // );
         // dd($oMenus);
 
-        $aFilters['bFavorites'] = 0;
-        $permissions = User::find(1)->permissions()
-            ->where('model', Menu::class)
-            ->when($aFilters['bFavorites'] == 1, function ($coll) {
-                return $coll->where('pivot.favorite', 1);
-            })
-            ->get()->keyBy('id')
-            ->keys()->all();
+        // dd(User::find(1)->permissions_menus);
+
+        $permissions = User::find(1)->permissions_menus //()->attach(
+        //     1000 + config('constants.menus.employee_portal'),
+        //     ['favorite' => 1]
+        // )
+        ;
         dd($permissions);
     }
 }

@@ -21,8 +21,12 @@
                     $group = '';
                     $last_group = '';
                     $opened_group = false;
+                    $submenu = array_first($menu['submenu']);
+                    $fragments = explode('/', $submenu['route']);
+                    array_shift($fragments);
+                    $route = $fragments[0] . '*';
                 @endphp
-                <flux:navlist.group :heading="$menu_desc" class="grid" expandable :expanded="request()->is($menu['route']) ? true : false">
+                <flux:navlist.group :heading="$menu_desc" class="grid" expandable :expanded="request()->routeIs($route) && $route != '*'">
                 @foreach ($menu['submenu'] as $submenu)
                     @php
                         $group_description = ($submenu['group_description']) ? json_decode($submenu['group_description'],true) : json_decode($menu['description'],true);
@@ -43,8 +47,11 @@
                         $submenu_desc = $submenu_desc[app()->getLocale()] ?? $submenu_desc[config('app.fallback_locale')];
                         $icon = ($submenu['hero_icon']) ? $submenu['hero_icon'] : $menu['hero_icon'];
                         $icon = str_replace('heroicon-o-', '', $icon);
+                        $fragments = explode('/', $submenu['route']);
+                        array_shift($fragments);
+                        $subroute = $fragments[0].'.'.$fragments[1] . '*';
                     @endphp
-                    <flux:navlist.item :icon="$icon" :href="$submenu['route']" :current="request()->is($submenu['route'])" wire:navigate>{{ $submenu_desc }}</flux:navlist.item>
+                    <flux:navlist.item :icon="$icon" :href="$submenu['route']" :current="request()->routeIs($subroute) && !empty($subroute)" wire:navigate>{{ $submenu_desc }}</flux:navlist.item>
 
                     @if ($opened_group && $last_group != $group)
                         @php
@@ -127,7 +134,7 @@
         {{ $slot }}
 
         @persist('toast')
-            <flux:toast.group>
+            <flux:toast.group position="top end" class="pt-24">
                 <flux:toast />
             </flux:toast.group>
         @endpersist

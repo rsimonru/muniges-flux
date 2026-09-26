@@ -19,10 +19,11 @@ return [
     'token' => 'This password reset token is invalid.',
     'user' => "We can't find a user with that email address.",
 
-    'forgot_password' => 'Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.',
+    'forgot_password' => 'Password forgotten',
+    'forgot_password_info' => 'No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.',
     'send_email_link' => 'Email Password Reset Link',
     'email' => 'Email',
-    'back' => 'Back',
+    'back' => 'Back to',
     'reset_password_subject' => 'Reset password',
 
     'password' => 'Password',

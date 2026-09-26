@@ -34,7 +34,9 @@ class TreasuryBanksAccount extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = ['bank']
+        array $with = [],
+        array $with_counts = [],
+        array $with_aggregates = []
     ) {
 
         $oQuery = static::select('treasury_banks_accounts.*')
@@ -72,7 +74,7 @@ class TreasuryBanksAccount extends Model
             $model_id = 1;
         }
 
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWithDerived: $with, keyBy: 'id', pageNumber: null, aAggregates: $with_aggregates, aCounts: $with_counts);
     }
 
     public static function dlApplyFilters(
@@ -113,5 +115,9 @@ class TreasuryBanksAccount extends Model
     public function bank()
     {
         return $this->hasOne(TreasuryBank::class, 'id', 'banks_id');
+    }
+    public function treasury_banks_accounts_movements()
+    {
+        return $this->hasMany(TreasuryBanksAccountsMovement::class, 'accounts_id', 'id');
     }
 }

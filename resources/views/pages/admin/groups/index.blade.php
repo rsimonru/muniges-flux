@@ -74,13 +74,13 @@ new class extends Component {
         return $export->download();
     }
 
-    public function delete(): void
+    public function doDelete(): void
     {
         if ($this->deleteId) {
             $group = Role::find($this->deleteId);
             if ($group) {
                 $group->delete();
-                Flux::toast(__('groups.group_deleted'));
+                Flux::toast(variant: 'danger', text: __('admin.group_deleted'));
                 $this->dispatch('$refresh'); // Refresh computed property
             }
         }
@@ -105,7 +105,7 @@ new class extends Component {
             <flux:button type="button" size="sm" variant="primary" color="green" icon="file-excel" class="cursor-pointer" wire:click="downloadExcel">
                 <span class="hidden md:inline">Excel</span>
             </flux:button>
-            <flux:button type="button" size="sm" variant="primary" color="blue" icon="user-round-plus" href="{{ route('admin.groups.create') }}">
+            <flux:button type="button" size="sm" variant="primary" color="blue" icon="users" href="{{ route('admin.groups.create') }}">
                 {{ __('generic.button_new') }}
             </flux:button>
         </x-slot:buttons>

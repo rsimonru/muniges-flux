@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.3",
         "carlos-meneses/laravel-mpdf": "^2.1",
+        "danielmrdev/laravel-spanish-validator": "^2.0",
         "devlab-studio/laravel-mailer": "^1.0",
         "laravel/fortify": "^1.34",
         "laravel/framework": "^13.7",

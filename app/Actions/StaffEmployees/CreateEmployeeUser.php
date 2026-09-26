@@ -17,8 +17,8 @@ class CreateEmployeeUser
     {
         if ($employee->email) {
             $user = User::emtGet(
-                iRecordsInPage: -1,
-                aFilters: [
+                records_in_page: -1,
+                filters: [
                     'email' => $employee->email,
                     'townhalls_id' => $employee->townhalls_id
                 ]
@@ -34,15 +34,14 @@ class CreateEmployeeUser
 
                 $utownhall = new UsersTownHall();
                 $utownhall->users_id = $user->id;
-                $utownhall->roles_id = config('constants.user_roles.employee');
+                $utownhall->roles_id = config('constants.roles.employee');
                 $utownhall->townhalls_id = $employee->townhalls_id;
                 $utownhall->save();
 
-                $user_menu = new UsersMenu();
-                $user_menu->users_id = $user->id;
-                $user_menu->menus_id = config('constants.menus.employee_portal');
-                $user_menu->favorite = 1;
-                $user_menu->save();
+                $user->permissions()->attach(
+                    1000 + config('constants.menus.employee_portal'),
+                    ['favorite' => 1]
+                );
 
                 $status = static::broker()->sendResetLink(
                     ['email' => $user->email]

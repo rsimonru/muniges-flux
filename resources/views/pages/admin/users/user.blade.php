@@ -2,7 +2,6 @@
 
 use App\Models\Permission;
 use App\Models\User;
-use App\Models\Company;
 use App\Models\Level;
 use App\Models\Menu;
 use App\Models\ModelHasPermission;
@@ -14,7 +13,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
-use Livewire\Livewire;
 
 new class extends Component {
     public ?User $user = null;
@@ -24,7 +22,7 @@ new class extends Component {
     public string $password_confirmation = '';
     public bool $active = true;
     public bool $isEditing = false;
-    public string $activeTab = 'menus';
+    public string $activeTab = 'groups-tab';
     public $levels;
     public $groups;
     public $menus;
@@ -58,6 +56,17 @@ new class extends Component {
             $this->level_number = $this->user->level_number;
             $this->level_id = $this->user->level_id;
             $this->created_at = $this->user->created_at?->format('Y-m-d H:i:s') ?? '';
+        }
+    }
+
+    public function loadUserRelations(): void
+    {
+        if ($this->user) {
+            $this->user_permissions = ($this->user) ? $this->user->permissions->where('id', '<', 1000)->pluck('id')->toArray() : [];
+            $this->user_menus = ($this->user) ? $this->user->menus->pluck('id')->toArray() : [];
+            $this->user_fmenus = ($this->user) ? $this->user->fsubmenus->pluck('id')->toArray() : [];
+            $this->user_groups = ($this->user) ? $this->user->roles->pluck('id')->toArray() : [];
+            $this->user_schedules = ($this->user) ? $this->user->schedules->pluck('id')->toArray() : [];
         }
     }
 
@@ -204,13 +213,14 @@ new class extends Component {
         $permissions_ids = Permission::where('level', '>', $this->level_number)->get()->keyBy('id')->keys()->all();
         ModelHasPermission::whereIn('permission_id', $permissions_ids)->where('model_type', User::class)->where('model_id', $this->user->id)->delete();
 
-        Flux::toast(
-            variant: 'success',
-            text: $this->isEditing ? __('admin.user_updated') : __('admin.user_created')
-        );
-
-        // Force a full Livewire remount so mount() runs again and all state is refreshed.
-        $this->redirectRoute('admin.users.edit', ['id' => $this->user->id], navigate: true);
+        // $this->loadUserRelations();
+        if ($this->isEditing) {
+            Flux::toast(variant: 'success', text: __('admin.user_updated'));
+            $this->dispatch('$refresh');
+        } else {
+            Flux::toast(variant: 'success', text: __('admin.user_created'));
+            $this->redirectRoute('admin.users.edit', ['id' => $this->user->id], navigate: true);
+        }
     }
 
     /**
@@ -309,18 +319,19 @@ new class extends Component {
 
             <!-- Right Column: Tabs (desktop), Below on mobile -->
             <div class="w-full lg:w-1/2 h-full">
+                @if ($isEditing)
                 <flux:tab.group class="space-y-6">
-                    <flux:tabs>
+                    <flux:tabs wire:model="activeTab">
                         <flux:tab name="groups-tab" icon="user">{{ trans_choice('generic.groups', 2) }} <flux:badge>{{ count($user_groups) }}</flux:badge></flux:tab>
                         <flux:tab name="menus-tab" icon="bars-3">{{ trans_choice('generic.menus', 2) }}<flux:badge>{{ count($user_menus) }}</flux:badge></flux:tab>
                         <flux:tab name="permissions-tab" icon="key">{{ trans_choice('generic.permissions', 2) }}<flux:badge>{{ count($user_permissions) }}</flux:badge></flux:tab>
                         <flux:tab name="schedules-tab" icon="calendar">{{ trans_choice('generic.schedules', 2) }}<flux:badge>{{ count($user_schedules) }}</flux:badge></flux:tab>
                     </flux:tabs>
 
-                    <flux:tab.panel name="groups-tab" class="!pt-1 max-h-[calc(100vh-12rem)] overflow-y-auto">
+                    <flux:tab.panel name="groups-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
                         <!-- Groups list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_groups">
-                            @foreach ($groups as $group)
+                            @foreach ($groups as $group )
                                 <flux:checkbox value="{{ $group['id'] }}" label="{{ $group['description'] }}" />
                             @endforeach
                         </flux:checkbox.group>
@@ -333,7 +344,7 @@ new class extends Component {
                                     $menu_desc = json_decode($menu['description'], true);
                                     $menu_desc = $menu_desc[app()->getLocale()] ?? $menu_desc[config('app.fallback_locale')];
                                 @endphp
-                                <div class="h-full mt-2">
+                                <div class="h-full mt-2 border rounded-lg bg-zinc-200 dark:bg-zinc-800 flex gap-2 px-4">
                                     <flux:brand name="{{ $menu_desc }}" href="#">
                                         <x-slot name="logo">
                                             <flux:icon name="{{ str_replace('heroicon-o-', '',$menu['hero_icon']) }}" />
@@ -360,7 +371,7 @@ new class extends Component {
                             @endforeach
                         </div>
                     </flux:tab.panel>
-                    <flux:tab.panel name="permissions-tab" class="!pt-1 max-h-[calc(100vh-12rem)] overflow-y-auto">
+                    <flux:tab.panel name="permissions-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
                         <!-- Permissions list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_permissions">
                             @foreach ($permissions as $permission)
@@ -368,7 +379,7 @@ new class extends Component {
                             @endforeach
                         </flux:checkbox.group>
                     </flux:tab.panel>
-                    <flux:tab.panel name="schedules-tab" class="!pt-1 max-h-[calc(100vh-12rem)] overflow-y-auto">
+                    <flux:tab.panel name="schedules-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
                         <!-- Schedules list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_schedules">
                             @foreach ($schedules as $schedule)
@@ -377,6 +388,8 @@ new class extends Component {
                         </flux:checkbox.group>
                     </flux:tab.panel>
                 </flux:tab.group>
+
+                @endif
             </div>
         </div>
 

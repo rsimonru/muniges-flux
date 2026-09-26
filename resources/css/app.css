@@ -50,6 +50,9 @@
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }
+[data-flux-card] {
+    @apply bg-zinc-100 dark:bg-zinc-900;
+}
 
 [data-flux-label] {
     @apply  !mb-0 !leading-tight;

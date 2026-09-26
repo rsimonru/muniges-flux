@@ -44,6 +44,16 @@ class Select extends Model
         $oSelect = [];
 
         switch ($vcSelect) {
+            case "colors":
+                $oSelect = [
+                    ["value" => "zinc", "option" => "zinc"], ["value" => "red", "option" => "red"], ["value" => "orange", "option" => "orange"],
+                    ["value" => "amber", "option" => "amber"], ["value" => "yellow", "option" => "yellow"], ["value" => "lime", "option" => "lime"],
+                    ["value" => "green", "option" => "green"], ["value" => "emerald", "option" => "emerald"], ["value" => "teal", "option" => "teal"],
+                    ["value" => "cyan", "option" => "cyan"], ["value" => "sky", "option" => "sky"], ["value" => "blue", "option" => "blue"],
+                    ["value" => "indigo", "option" => "indigo"], ["value" => "violet", "option" => "violet"], ["value" => "purple", "option" => "purple"],
+                    ["value" => "fuchsia", "option" => "fuchsia"], ["value" => "pink", "option" => "pink"], ["value" => "rose", "option" => "rose"]
+                ];
+                break;
             case 'contacts_groups':
                 $oSelect = ContactsGroup::select('id as value', 'description->'.app()->getLocale().' as option')
                     ->where('townhalls_id', session('townhall_id'))

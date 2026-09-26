@@ -36,7 +36,9 @@ class TreasuryProcedure extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = []
+        array $with = [],
+        array $with_counts = [],
+        array $with_aggregates = []
     ) {
 
         if (! isset($filters['year'])) {
@@ -56,7 +58,7 @@ class TreasuryProcedure extends Model
         }
 
         // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWithDerived: $with, keyBy: 'id', pageNumber: null, aAggregates: $with_aggregates, aCounts: $with_counts);
     }
 
     public static function dlApplyFilters(

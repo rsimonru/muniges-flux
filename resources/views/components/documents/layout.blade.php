@@ -6,10 +6,15 @@
     'searchPlaceholder' => '',
     'breadcrumbs' => [],
 ])
+@php
+    $hasFilterRecordsModal = isset($modals)
+        && ! $modals->isEmpty()
+        && str_contains($modals->toHtml(), 'name="filter-records"');
+@endphp
 <div>
     <div class="h-[calc(100vh-9rem)] md:h-[calc(100vh-6rem)] flex flex-col">
-        <div class="relative mb-4 w-full">
-            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="relative mb-1 w-full">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-(--color-accent-content) pb-2 mb-1">
                 <flux:breadcrumbs>
                     <flux:breadcrumbs.item href="{{ route('dashboard') }}" icon="home" />
                     @foreach ($breadcrumbs as $breadcrumb)
@@ -76,11 +81,13 @@
                                     </div>
                                 @endif
                             </div>
-                            <flux:modal.trigger name="filter-records">
-                                <flux:button size="sm" icon="funnel" variant="outline" class="cursor-pointer">
-                                    <span class="hidden md:inline">{{ __('generic.button_filter') }}</span>
-                                </flux:button>
-                            </flux:modal.trigger>
+                            @if ($hasFilterRecordsModal)
+                                <flux:modal.trigger name="filter-records">
+                                    <flux:button size="sm" icon="funnel" variant="outline" class="cursor-pointer">
+                                        <span class="hidden md:inline">{{ __('generic.button_filter') }}</span>
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            @endif
                             <div class="w-full md:w-1/4">
                                 <flux:input
                                     wire:model.live.debounce.300ms="{{ $search }}"

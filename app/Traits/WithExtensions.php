@@ -62,7 +62,9 @@ trait WithExtensions
             $oQuery->with($aWithDerived);
         }
         if (! empty($aAggregates)) {
-            $oQuery->withAggregate($aAggregates[0], $aAggregates[1]);
+            foreach ($aAggregates as $aggregate) {
+                $oQuery->withAggregate($aggregate[0], $aggregate[1]);
+            }
         }
         if (! empty($aCounts)) {
             $oQuery->withCount($aCounts);

@@ -15,6 +15,11 @@ class Permission extends Model
 
     public $translatable = ['description'];
 
+    public $fillable = [
+        'description',
+        'level_id',
+    ];
+
     /**
      * Get permissions
      *
@@ -26,7 +31,9 @@ class Permission extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = []
+        array $with = [],
+        array $withCount = [],
+        string $keyBy = 'id',
     ) {
 
         $oQuery = static::select('permissions.*')
@@ -42,7 +49,7 @@ class Permission extends Model
         }
 
         // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData($oQuery, $model_id, $records_in_page, $with, $keyBy, null, [], $withCount);
     }
 
     public static function dlApplyFilters(
@@ -61,6 +68,11 @@ class Permission extends Model
             })
             ->when(isset($filters['description']) && ! empty($filters['description']), function ($query) use ($filters) {
                 $query->whereRaw('lower(permissions.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
+            })
+            ->when(isset($filters['search']) && ! empty($filters['search']), function ($query) use ($filters) {
+                return $query->where(function ($query) use ($filters) {
+                    $query->whereRaw('lower(permissions.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['search']).'%"');
+                });
             });
 
         return $oQuery;
@@ -69,6 +81,11 @@ class Permission extends Model
     public function menu()
     {
         return $this->hasOne(Menu::class, 'id', 'model_id');
+    }
+
+    public function permission_level()
+    {
+        return $this->hasOne(Level::class, 'id', 'level_id');
     }
 
     public function users()

@@ -33,42 +33,16 @@ class Menu extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = []
+        array $with = [],
+        array $withCount = []
     ) {
 
         $oQuery = Menu::select('menus.*')
             ->when($model_id > 0, function ($query) use ($model_id) {
                 return $query->where('menus.id', $model_id);
-            })
-            ->when(isset($filters['level']) && $filters['level'] > 0, function ($query) use ($filters) {
-                return $query->where('menus.level', '<=', $filters['level']);
-            })
-        // ->when(isset($filters['description']) && !empty($filters['description']), function($query) use ($filters) {
-        //     $query->whereRaw('lower(menus.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
-        // })
-            ->when(isset($filters['iUsers_id']) && $filters['iUsers_id'] > 0, function ($query) use ($filters) {
-                $user = User::find($filters['iUsers_id']);
-
-                $menus_ids = $user->menus
-                    ->when($filters['bFavorites'] == 1, function ($coll) {
-                        return $coll->where('pivot.favorite', 1);
-                    })
-                    ->when(isset($filters['level']) && $filters['level'] > 0, function ($coll) use ($filters) {
-                        return $coll->where('level', '<=', $filters['level']);
-                    })
-                    ->keyBy('model_id')->keys()->all();
-
-                $query->whereIn('menus.id', $menus_ids);
-                $query2 = Menu::select('menus.*')
-                    ->whereIn('menus.id', function ($query) use ($menus_ids) {
-                        $query->select('menus.pmenus_id')
-                            ->from('menus')
-                            ->whereIn('menus.id', $menus_ids);
-                    })
-                    ->union($query);
-
-                return $query2;
             });
+
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
 
         if (! isset($filters['iUsers_id'])) {
             foreach ($sort as $key => $value) {
@@ -76,12 +50,45 @@ class Menu extends Model
             }
         }
         // $oQuery->dd();
-        $records = static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        $records = static::getModelData($oQuery, $model_id, $records_in_page, $with, 'id', null, [], $withCount);
         if (isset($filters['iUsers_id']) && $filters['iUsers_id'] > 0) {
             $records->sortBy($sort);
         }
 
         return $records;
+    }
+
+    public static function dlApplyFilters($query, $filters)
+    {
+        return $query->when(isset($filters['level']) && $filters['level'] > 0, function ($query) use ($filters) {
+            return $query->where('menus.level', '<=', $filters['level']);
+        })
+        // ->when(isset($filters['description']) && !empty($filters['description']), function($query) use ($filters) {
+        //     $query->whereRaw('lower(menus.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
+        // })
+        ->when(isset($filters['iUsers_id']) && $filters['iUsers_id'] > 0, function ($query) use ($filters) {
+            $user = User::find($filters['iUsers_id']);
+
+            $menus_ids = $user->menus
+                ->when($filters['bFavorites'] == 1, function ($coll) {
+                    return $coll->where('pivot.favorite', 1);
+                })
+                ->when(isset($filters['level']) && $filters['level'] > 0, function ($coll) use ($filters) {
+                    return $coll->where('level', '<=', $filters['level']);
+                })
+                ->keyBy('model_id')->keys()->all();
+
+            $query->whereIn('menus.id', $menus_ids);
+            $query2 = Menu::select('menus.*')
+                ->whereIn('menus.id', function ($query) use ($menus_ids) {
+                    $query->select('menus.pmenus_id')
+                        ->from('menus')
+                        ->whereIn('menus.id', $menus_ids);
+                })
+                ->union($query);
+
+            return $query2;
+        });
     }
 
     /**
@@ -201,21 +208,24 @@ class Menu extends Model
         return $grouped;
     }
 
-    // public function users() {
-    //     return $this->belongsToMany(User::class, ModelHasPermission::class, 'permission_id1', 'model_id', 'id', 'id')
-    //         ->join('permissions', 'model_has_permissions.permission_id', 'permissions.id')
-    //         ->where('permissions.model', Menu::class)
-    //         ->where('model_has_permissions.model_type', User::class);
-    // }
+    public function users() {
+        return $this->belongsToMany(User::class, ModelHasPermission::class, 'permission_id', 'model_id', 'id', 'id')
+            // ->join('permissions', 'model_has_permissions.permission_id', 'permissions.id')
+            // ->where('permissions.model', Menu::class)
+            // ->whereHas('permission', function ($query) {
+            //     $query->where('model', Menu::class);
+            // })
+            ->where('model_has_permissions.model_type', User::class);
+    }
     // public function users_favorites() {
     //     return $this->belongsToMany(User::class, ModelHasPermission::class, 'permission_id', 'model_id')
     //         ->join('permissions', 'model_has_permissions.model_id', 'permissions.id')
     //         ->where('model_has_permissions.model_type', User::class);
     // }
-    // public function groups() {
-    //     return $this->belongsToMany(Role::class, RoleHasPermission::class, 'role_id', 'permission_id')
-    //         ->join('permissions', 'role_has_permissions.permission_id', 'permissions.id');
-    // }
+    public function groups() {
+        return $this->belongsToMany(Role::class, RoleHasPermission::class, 'role_id', 'permission_id')
+            ->join('permissions', 'role_has_permissions.permission_id', 'permissions.id');
+    }
     // public function groups_favorites() {
     //     return $this->belongsToMany(Role::class, RoleHasPermission::class, 'role_id', 'permission_id')
     //         ->join('permissions', 'role_has_permissions.permission_id', 'permissions.id')

@@ -112,6 +112,8 @@ return [
         'requested' => 11,
         'approved' => 12,
         'denied' => 13,
-
     ],
+    'menus' => [
+        'employee_portal' => 78
+    ]
 ];

@@ -70,6 +70,61 @@ return [
             'search' => ['text', null, 'Filtro rápido'],
         ],
     ],
+    'admin-permissions' => [
+        [
+            'sort' => 'permissions.name',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
+    'admin-menus' => [
+        [
+            'sort' => 'menus.description',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
+    'admin-bank-accounts' => [
+        [
+            'sort' => 'treasury_banks_accounts.alias',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
+    'admin-procedures' => [
+        [
+            'sort' => 'treasury_procedures.description',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
+    'admin-townhalls' => [
+        [
+            'sort' => 'town_halls.name',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
     'sports-events' => [
         [
             'sort' => 'sports_events.from_date',

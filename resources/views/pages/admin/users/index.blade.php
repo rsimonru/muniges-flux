@@ -73,13 +73,13 @@ new class extends Component {
         $export->fileName = $file_name;
         return $export->download();
     }
-    public function delete(): void
+    public function doDelete(): void
     {
         if ($this->deleteId) {
             $user = User::find($this->deleteId);
             // if ($user) {
             //     $user->delete();
-            //     Flux::toast(__('users.user_deleted'));
+            //     Flux::toast(variant: 'danger', text: __('admin.user_deleted'));
             //     $this->dispatch('$refresh'); // Refresh computed property
             // }
         }

@@ -19,7 +19,7 @@ class Schedule extends Model
         'updated_at' => 'datetime:d-m-Y H:i:s',
     ];
 
-    protected $fillable = ['description', 'townhalls_id', 'colors_id'];
+    protected $fillable = ['description', 'townhalls_id', 'colors_id', 'color'];
 
     /**
      * Get schedules
@@ -32,7 +32,8 @@ class Schedule extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = []
+        array $with = [],
+        array $withCount = []
     ) {
 
         $oQuery = static::select('schedules.*')
@@ -51,7 +52,7 @@ class Schedule extends Model
         }
 
         // dd($oQuery->toSql());
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData($oQuery, $model_id, $records_in_page, $with, 'id', null, [], $withCount);
     }
 
     public static function dlApplyFilters(
@@ -99,9 +100,12 @@ class Schedule extends Model
         return static::getModelData($oQuery, 0, -1, []);
     }
 
-    public function color()
+    public function delete($do_log = true)
     {
-        return $this->hasOne(Color::class, 'id', 'colors_id');
+        $this->users()->detach();
+        $this->groups()->detach();
+        $this->schedules_appointments()->delete();
+        return parent::delete($do_log);
     }
 
     public function users()
@@ -112,5 +116,10 @@ class Schedule extends Model
     public function groups()
     {
         return $this->belongsToMany(Role::class, RolesSchedule::class, 'schedules_id', 'role_id');
+    }
+
+    public function schedules_appointments()
+    {
+        return $this->hasMany(SchedulesAppointment::class, 'schedules_id', 'id');
     }
 }

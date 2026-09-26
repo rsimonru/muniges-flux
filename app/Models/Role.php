@@ -108,6 +108,13 @@ class Role extends Model
         return $oQuery;
     }
 
+    public function delete($do_log = true)
+    {
+        $this->users()->detach();
+        $this->permissions()->detach();
+        return parent::delete($do_log);
+    }
+
     public function users()
     {
         return $this->belongsToMany(User::class, 'model_has_roles', 'role_id', 'model_id')

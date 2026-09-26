@@ -31,13 +31,13 @@ class CreateTownHallsTable extends Migration
             $table->foreignId('payletter_templates_id')->nullable()->index();
             $table->foreignId('payproof_templates_id')->nullable()->index();
             $table->string('tpv_id',75)->nullable();
-            $table->string('tpv_secret',75)->nullable();
+            $table->string('tpv_secret',255)->nullable();
             $table->string('tpv_url',150)->nullable();
             $table->string('tpvpc_id',75)->nullable();
-            $table->string('tpvpc_secret',75)->nullable();
-            $table->string('tpvpc_config_secret',75)->nullable();
-            $table->string('app_secret',75)->nullable();
-            $table->string('cert_secret',75)->nullable();
+            $table->string('tpvpc_secret',255)->nullable();
+            $table->string('tpvpc_config_secret',255)->nullable();
+            $table->string('app_secret',255)->nullable();
+            $table->string('cert_secret',255)->nullable();
             $table->text('lopd_text')->nullable();
             $table->text('payments_text')->nullable();
             $table->decimal('lng', 12, 9)->nullable();
