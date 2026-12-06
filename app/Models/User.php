@@ -181,6 +181,10 @@ class User extends Authenticatable
                             $aValues = [$aUFilters[$key][$key1]];
                             $label = $value[2];
                             break;
+                        case 'boolean':
+                            $aValues = [$aUFilters[$key][$key1] == 1 ? true : false];
+                            $label = $value[2];
+                            break;
                         case 'array':
                             $aValuesF = (is_array($aUFilters[$key][$key1])) ? $aUFilters[$key][$key1] : explode(',', $aUFilters[$key][$key1]);
                             if (is_array($value[1])) {
@@ -209,19 +213,21 @@ class User extends Authenticatable
                             $label = $value[2];
                             break;
                         case 'date':
-                            $date_from = new Carbon($aUFilters[$key][$key1][1]);
-                            $date_to = new Carbon($aUFilters[$key][$key1][2]);
-                            $label = config('constants.date_type.'.$aUFilters[$key][$key1][0]);
-                            $aValues = [$label.' de '.$date_from->format('d-m-Y').' a '.$date_to->format('d-m-Y')];
+                            if (! empty($aUFilters[$key][$key1][0])) {
+                                $date_from = new Carbon($aUFilters[$key][$key1][1]);
+                                $date_to = new Carbon($aUFilters[$key][$key1][2]);
+                                $label = config('constants.date_type.'.$aUFilters[$key][$key1][0]);
+                                $aValues = [$date_from->format('d-m-Y').' a '.$date_to->format('d-m-Y')];
+                            }
                             break;
                     }
                     if (! empty($aValues)) {
                         $flist['FilterOn'] = 1;
+                        $flist['aValues'][$key1] = [
+                            'aValues' => $aValues,
+                            'label' => $label,
+                        ];
                     }
-                    $flist['aValues'][$key1] = [
-                        'aValues' => $aValues,
-                        'label' => $label,
-                    ];
                 }
             }
             // Valor por defecto para los filtros
@@ -459,6 +465,7 @@ class User extends Authenticatable
 
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new ResetPasswordNotification($token, $this, session('townhall_id'), session('townhall')));
+        $townhall = Townhall::find(session('townhall_id'));
+        $this->notify(new ResetPasswordNotification($token, $this, session('townhall_id'), $townhall));
     }
 }

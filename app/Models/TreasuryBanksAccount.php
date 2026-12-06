@@ -74,7 +74,7 @@ class TreasuryBanksAccount extends Model
             $model_id = 1;
         }
 
-        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWithDerived: $with, keyBy: 'id', pageNumber: null, aAggregates: $with_aggregates, aCounts: $with_counts);
+        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWith: $with, keyBy: 'id', pageNumber: null, aAggregates: $with_aggregates, aCounts: $with_counts);
     }
 
     public static function dlApplyFilters(

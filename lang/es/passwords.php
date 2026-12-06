@@ -17,7 +17,7 @@ return [
     'sent' => 'Hemos enviado un correo con el enlace para restablecer tu contraseña.',
     'throttled' => 'Por favor, espera antes de reintentarlo.',
     'token' => 'El token de restablecimiento de contraseña no es válido.',
-    'user' => "No podemos encontrar un usuario con esa dirección de correo.",
+    'user' => 'No podemos encontrar un usuario con esa dirección de correo.',
 
     'forgot_password' => 'Contraseña olvidada',
     'forgot_password_info' => '¿Has olvidado tu contraseña?. No hay problema. Dinos tu correo y te enviamos un enlace para restablecerla.',
@@ -29,5 +29,8 @@ return [
     'password' => 'Contraseña',
     'password_confirmation' => 'Confirmar contraseña',
     'password_save' => 'Cambiar',
+
+    'reset_password' => 'Restablecer contraseña',
+    'reset_password_info' => 'Introduce tu nueva contraseña para restablecerla.',
 
 ];

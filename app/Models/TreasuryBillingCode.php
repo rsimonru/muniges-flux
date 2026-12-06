@@ -111,7 +111,7 @@ class TreasuryBillingCode extends Model
             ->leftJoin('treasury_banks_accounts_movements as m', 'm.bcodes_id', 'c.id')
             ->leftJoin('treasury_banks_accounts as a', 'a.id', 'm.accounts_id')
             ->where('y.year', date('Y'))
-            ->where('c.states_id', '<>', config('states.cancelled'))
+            ->where('c.states_id', '<>', config('constants.states.cancelled'))
             ->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
                 return $query->where('c.townhalls_id', $filters['townhalls_id']);
             })

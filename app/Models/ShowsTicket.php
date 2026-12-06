@@ -87,7 +87,7 @@ class ShowsTicket extends Model
             })
             ->when(isset($filters['used']) && $filters['used'], function ($query) {
                 $query->where(function ($query2) {
-                    $query2->where('shows_tickets.states_id', '<>', config('states.unused'))
+                    $query2->where('shows_tickets.states_id', '<>', config('constants.states.unused'))
                         ->orWhereIn('shows_tickets.types_id', [config('constants.tickets_types.protocol'), config('constants.tickets_types.ticket_office')]);
                 });
             })
@@ -120,7 +120,7 @@ class ShowsTicket extends Model
         $oQuery = static::select('s.id', 's.date', 'e.id as events_id', 'e.description->'.app()->getLocale().' as event')
             ->selectRaw('
             count(*) as tickets,
-            sum(if(shows_tickets.states_id='.config('states.payed').', 1, 0)) as payed,
+            sum(if(shows_tickets.states_id='.config('constants.states.payed').', 1, 0)) as payed,
             sum(if(shows_tickets.types_id='.config('constants.tickets_types.protocol').', 1, 0)) as protocol,
             sum(if(shows_tickets.types_id='.config('constants.tickets_types.ticket_office').', 1, 0)) as ticket_office
         ')
@@ -166,14 +166,14 @@ class ShowsTicket extends Model
         if ($this->types_id == config('constants.tickets_types.general')) {
             $previous_tickets = ShowsTicket::where('sessions_id', $this->sessions_id)
                 ->where('vat', $this->vat)
-                ->where('states_id', '<>', config('states.unused'))
+                ->where('states_id', '<>', config('constants.states.unused'))
                 ->where('vat', $this->vat)
                 ->count();
         }
         $lock_id = emt_sign(Carbon::now()->timestamp);
         if ($tickets_amount + $previous_tickets <= $max_tickets) {
             $updated = ShowsTicket::where('sessions_id', $this->sessions_id)->where('types_id', config('constants.tickets_types.general'))
-                ->where('states_id', config('states.unused'))
+                ->where('states_id', config('constants.states.unused'))
                 ->when(! empty($selected), function ($query) use ($selected) {
                     return $query->whereIn('id', $selected);
                 })
@@ -183,7 +183,7 @@ class ShowsTicket extends Model
                     'liberation_date' => Carbon::now()->addMinutes(15),
                     'users_id' => auth()->user()->id,
                     'lock_id' => $lock_id,
-                    'states_id' => ($price > 0) ? config('states.pending') : config('states.payed'),
+                    'states_id' => ($price > 0) ? config('constants.states.pending') : config('constants.states.payed'),
                     'email' => $this->email,
                     'phone' => $this->phone,
                     'observations' => $this->observations,
@@ -199,7 +199,7 @@ class ShowsTicket extends Model
                         'liberation_date' => null,
                         'users_id' => 0,
                         'lock_id' => null,
-                        'states_id' => config('states.unused'),
+                        'states_id' => config('constants.states.unused'),
                         'email' => '',
                         'phone' => '',
                         'observations' => '',

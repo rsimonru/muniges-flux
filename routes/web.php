@@ -45,10 +45,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('admin/townhalls/{id}/edit', 'pages::admin.townhalls.townhall')->name('admin.townhalls.edit');
     Route::livewire('admin/townhall-data', 'pages::admin.townhalls.townhall-data')->name('admin.townhall-data.edit');
 
-    // Admin Townhalls
+    // Sport events
     Route::livewire('sports/events', 'pages::sports.events.index')->name('sports.events.index');
     Route::livewire('sports/events/create', 'pages::sports.events.event')->name('sports.events.create');
     Route::livewire('sports/events/{id}/edit', 'pages::sports.events.event')->name('sports.events.edit');
+    Route::livewire('sports/registrations', 'pages::sports.registrations.index')->name('sports.registrations.index');
+    Route::livewire('sports/registrations/{events_id}/create', 'pages::sports.registrations.registration')->name('sports.registrations.create');
+    Route::livewire('sports/registrations/{id}/edit', 'pages::sports.registrations.registration')->name('sports.registrations.edit');
+    Route::livewire('sports/registrations/select-event', 'pages::sports.registrations.select-event')->name('sports.registrations.select-event');
+
+    Route::livewire('sports/registrations-payments', 'pages::sports.payments.index')->name('sports.registrations-payments.index');
+
+    // Sport events
+    Route::livewire('sports/installations', 'pages::sports.installations.index')->name('sports.installations.index');
+    Route::livewire('sports/installations/create', 'pages::sports.installations.installation')->name('sports.installations.create');
+    Route::livewire('sports/installations/{id}/edit', 'pages::sports.installations.installation')->name('sports.installations.edit');
 });
 
 require __DIR__.'/settings.php';

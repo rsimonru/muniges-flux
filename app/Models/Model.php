@@ -12,8 +12,8 @@ class Model extends LaravelModel
      */
     public function save(array $options = [], $do_log = true)
     {
-        $user_id = Auth::user()->id ?? 0;
-        if ($user_id == 0) { // There are no login
+        $user_id = Auth::user()->id ?? null;
+        if ($user_id === null) { // There are no login
             if (empty($this->id)) {
                 if (array_key_exists('created_user', $this->attributes) && ! empty($this->created_user)) {
                     $user_id = $this->created_user;
@@ -24,6 +24,7 @@ class Model extends LaravelModel
                 }
             }
         } else {
+            $user_id = config('constants.users.system');
             if (empty($this->id)) {
                 if (array_key_exists('created_user', $this->attributes)) {
                     $this->created_user = $user_id;

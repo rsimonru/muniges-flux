@@ -135,7 +135,7 @@ new class extends Component {
                                 {{ $event->inscription_from->format('d-m-Y') }} - {{ $event->inscription_to->format('d-m-Y') }}
                             </flux:table.cell>
 
-                            <flux:table.cell>
+                            <flux:table.cell class="text-center">
                                 <flux:tooltip :content="$event->created_at ? $event->created_at->format('Y-m-d H:i') : ''">
                                     {{ $event->created_at ? $event->created_at->format('d-m-Y H:i') : '' }}
                                 </flux:tooltip>

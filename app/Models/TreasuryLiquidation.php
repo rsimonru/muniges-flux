@@ -81,7 +81,7 @@ class TreasuryLiquidation extends Model
                 'townhalls_id' => session('townhall_id'),
                 'code' => $this->billing_code,
             ]);
-            if ($bcode && $bcode->amount != $params['amount'] && $bcode->states_id == config('states.pending')) {
+            if ($bcode && $bcode->amount != $params['amount'] && $bcode->states_id == config('constants.states.pending')) {
                 $bcode->amount = $params['amount'];
                 $bcode->save();
             }
@@ -106,7 +106,7 @@ class TreasuryLiquidation extends Model
                 $bcode->liquidation = $this->id;
                 $bcode->record = '';
                 $bcode->observations = $type->description;
-                $bcode->states_id = config('states.pending');
+                $bcode->states_id = config('constants.states.pending');
                 $bcode->amount = $params['amount'];
                 $bcode->save();
 

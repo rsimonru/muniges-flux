@@ -76,7 +76,7 @@ class EventsRegistrationsPayment extends Model
             })
             ->when(isset($filters['activities_ids']) && ! empty($filters['activities_ids']), function ($query) use ($filters) {
                 return $query->whereIn('ra.activities_id', $filters['activities_ids'])
-                    ->where('ra.states_id', config('states.active'));
+                    ->where('ra.states_id', config('constants.states.active'));
             });
         $oQuery->groupBy('events_registrations_payments.id');
 

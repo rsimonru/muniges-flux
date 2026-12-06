@@ -1,4 +1,4 @@
-<x-layouts::auth :title="__('Log in')">
+<x-layouts::auth :title="__('auth.login')">
     <div class="flex flex-col gap-6">
         <x-auth-header :title="session('townhall_data', [])['name'] ?? ''" :description="''" />
 

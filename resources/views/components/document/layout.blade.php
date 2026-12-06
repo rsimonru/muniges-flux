@@ -4,7 +4,8 @@
     'search' => '',
     'breadcrumbs' => [],
 ])
-<div class="h-[calc(100vh-6rem)] md:h-[calc(100vh-2rem)] flex flex-col">
+{{-- <div class="h-[calc(100vh-6rem)] md:h-[calc(100vh-3rem)] flex flex-col"> --}}
+<div class="flex-1 flex flex-col min-h-0">
     <div class="relative mb-1 w-full">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-(--color-accent-content) pb-2 mb-1">
             <flux:breadcrumbs>
@@ -28,10 +29,9 @@
                 </div>
             @endif
         </div>
-        <flux:separator variant="subtle" class="my-2"/>
     </div>
     <!-- Main content area fills remaining viewport height on desktop -->
-    <div class="flex-1 flex items-start max-md:flex-col min-h-0 overflow-auto">
+    <div class="flex-1 flex items-start max-md:flex-col min-h-0 overflow-y-auto">
         <!-- Outer wrapper no overflow so focus rings are not clipped -->
         <div class="flex-1 self-stretch max-md:pt-6">
             <!-- Scrolling container with padding to avoid cutting focus border -->

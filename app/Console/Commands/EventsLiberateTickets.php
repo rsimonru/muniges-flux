@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\ShowsTicket;
 use App\Models\ShowsTicketsLiberated;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class EventsLiberateTickets extends Command
 {
@@ -41,12 +41,12 @@ class EventsLiberateTickets extends Command
     public function handle()
     {
         $ids = ShowsTicket::select('id')
-        ->where('liberation_date','<=', Carbon::now())
-        ->where('states_id', config('states.pending'))
-        ->where('types_id', config('constants.tickets_types.general'))
-        ->get()->toArray();
+            ->where('liberation_date', '<=', Carbon::now())
+            ->where('states_id', config('constants.states.pending'))
+            ->where('types_id', config('constants.tickets_types.general'))
+            ->get()->toArray();
 
-        if (length($ids)>0) {
+        if (length($ids) > 0) {
             $tickets = ShowsTicket::whereIn('id', $ids)->get();
             $ticketsLiberate = $tickets->map(function (ShowsTicket $model) {
                 return [
@@ -57,16 +57,16 @@ class EventsLiberateTickets extends Command
             });
             ShowsTicketsLiberated::insert($ticketsLiberate->toArray());
             ShowsTicket::whereIn('id', $ids)
-            ->update([
-                'states_id' => config('states.unused'),
-                'lock_id' => null,
-                'name' => null,
-                'vat' => null,
-                'email' => null,
-                'phone' => null,
-                'liberation_date' => null,
-                'users_id' => 0,
-            ]);
+                ->update([
+                    'states_id' => config('constants.states.unused'),
+                    'lock_id' => null,
+                    'name' => null,
+                    'vat' => null,
+                    'email' => null,
+                    'phone' => null,
+                    'liberation_date' => null,
+                    'users_id' => 0,
+                ]);
         }
 
         return 0;

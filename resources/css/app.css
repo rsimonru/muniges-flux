@@ -26,6 +26,7 @@
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
+    --color-text-accent: var(--color-blue-800);
 }
 
 @layer theme {
@@ -33,6 +34,7 @@
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
+        --color-text-accent: var(--color-blue-200);
     }
 }
 
@@ -72,6 +74,10 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+table.tbl-with-border {
+    border: 1px solid black;
 }
 
 /* \[:where(&)\]:size-4 {

@@ -27,6 +27,11 @@ trait WithFilters
         }
     }
 
+    public function storeFilters(): void
+    {
+        User::saveFilters($this->filter_name, $this->filter);
+    }
+
     public function searchRecords($modal = true)
     {
         if ($modal) {
@@ -40,7 +45,7 @@ trait WithFilters
             $this->filter_component['date'][1] = $this->filter_component['date'][1] ? Carbon::createFromFormat('Y-m-d', $this->filter_component['date'][1])->format('Y-m-d') : null;
             $this->filter_component['date'][2] = $this->filter_component['date'][2] ? Carbon::createFromFormat('Y-m-d', $this->filter_component['date'][2])->format('Y-m-d') : null;
         }
-        User::saveFilters($this->filter_name, $this->filter);
+        $this->storeFilters();
         $this->resetPage();
         if ($modal) {
             $this->modal('filter-records')->close();
@@ -50,7 +55,7 @@ trait WithFilters
     public function deleteLabelFilter($field)
     {
         $this->filter[$field] = config('filters.'.$this->filter_name.'.0.'.$field);
-        User::saveFilters($this->filter_name, $this->filter);
+        $this->storeFilters();
         $this->dispatch('searchRecords');
     }
 
@@ -58,11 +63,11 @@ trait WithFilters
     {
         $this->filter = config('filters.'.$this->filter_name.'.0');
         $methodVar = [get_class($this), 'initValues'];
-        // dd(get_class($this));
-        if (is_callable('initValues', false)) {
+        // dd(is_callable('initValues', true));
+        if (is_callable('initValues', true)) {
             $this->initValues();
         }
-        User::saveFilters($this->filter_name, $this->filter);
+        $this->storeFilters();
         $this->resetPage();
 
         $this->modal('filter-records')->close();

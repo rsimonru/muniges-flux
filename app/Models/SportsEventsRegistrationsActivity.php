@@ -48,8 +48,8 @@ class SportsEventsRegistrationsActivity extends Model
     public function save($options = [], $do_log = true)
     {
         $activity = SportsEventsActivity::find($this->activities_id);
-        $changed_active = ($this->isDirty('states_id') && $this->states_id == config('states.active'));
-        $changed_inactive = ($this->isDirty('states_id') && $this->states_id == config('states.inactive'));
+        $changed_active = ($this->isDirty('states_id') && $this->states_id == config('constants.states.active'));
+        $changed_inactive = ($this->isDirty('states_id') && $this->states_id == config('constants.states.inactive'));
         if ($changed_active) {
             if ($activity->registered >= $activity->quota) {
                 return -1; // Out of quota

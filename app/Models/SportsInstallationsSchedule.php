@@ -87,7 +87,7 @@ class SportsInstallationsSchedule extends Model
                     });
             })
             ->where('sports_installations_schedules.installations_id', $filters['installations_id'])
-            ->where('r.states_id', config('states.active'))
+            ->where('r.states_id', config('constants.states.active'))
             ->whereNotExists(function ($query) use ($filters) {
                 $date = $filters['day']->startOfDay();
                 $query->select(DB::raw(1))

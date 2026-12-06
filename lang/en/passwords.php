@@ -30,4 +30,7 @@ return [
     'password_confirmation' => 'Password confirmation',
     'password_save' => 'Change',
 
+    'reset_password' => 'Reset password',
+    'reset_password_info' => 'Enter your new password to reset it.',
+
 ];

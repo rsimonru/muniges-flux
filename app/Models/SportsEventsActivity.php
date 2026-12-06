@@ -19,6 +19,13 @@ class SportsEventsActivity extends Model
         'name',
         'quota',
         'events_id',
+        'birthday_from',
+        'birthday_to',
+    ];
+
+    protected $casts = [
+        'birthday_from' => 'date',
+        'birthday_to' => 'date',
     ];
 
     /**

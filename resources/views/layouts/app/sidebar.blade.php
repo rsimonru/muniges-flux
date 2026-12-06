@@ -3,8 +3,8 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    <body class="flex flex-col h-dvh bg-zinc-50 dark:bg-zinc-900">
+        <flux:sidebar sticky collapsible="mobile" class="bg-zinc-50 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
@@ -49,9 +49,11 @@
                         $icon = str_replace('heroicon-o-', '', $icon);
                         $fragments = explode('/', $submenu['route']);
                         array_shift($fragments);
-                        $subroute = $fragments[0].'.'.$fragments[1] . '*';
+                        $subroute = $fragments[0].'.'.$fragments[1] . '.*';
                     @endphp
-                    <flux:navlist.item :icon="$icon" :href="$submenu['route']" :current="request()->routeIs($subroute) && !empty($subroute)" wire:navigate>{{ $submenu_desc }}</flux:navlist.item>
+                    <flux:navlist.item :icon="$icon" :href="$submenu['route']" :current="request()->routeIs($subroute) && !empty($subroute)" wire:navigate>
+                        {{ $submenu_desc }}
+                    </flux:navlist.item>
 
                     @if ($opened_group && $last_group != $group)
                         @php

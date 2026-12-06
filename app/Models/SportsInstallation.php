@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\TownHallScope;
 use App\Traits\HasTranslations;
 use App\Traits\WithExtensions;
 use Carbon\Carbon;
@@ -15,6 +16,11 @@ class SportsInstallation extends Model
 
     public $translatable = ['name', 'information'];
 
+    protected static function booted()
+    {
+        static::addGlobalScope(new TownHallScope);
+    }
+
     /**
      * Get sport installations
      *
@@ -26,7 +32,9 @@ class SportsInstallation extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = ['sports_installations_resources_groups', 'sports_installations_schedules']
+        array $with = [],
+        array $aggregates = [],
+        array $counts = [],
     ) {
 
         $oQuery = static::select('sports_installations.*')
@@ -38,6 +46,9 @@ class SportsInstallation extends Model
             })
             ->when(isset($filters['name']) && ! empty($filters['name']), function ($query) use ($filters) {
                 $query->whereRaw('lower(sports_installations.name->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['name']).'%"');
+            })
+            ->when(isset($filters['search']) && ! empty($filters['search']), function ($query) use ($filters) {
+                $query->whereRaw('lower(sports_installations.name->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['search']).'%"');
             });
 
         foreach ($sort as $key => $value) {
@@ -45,7 +56,7 @@ class SportsInstallation extends Model
         }
 
         // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWith: $with, aAggregates: $aggregates, aCounts: $counts);
     }
 
     /**
@@ -69,7 +80,7 @@ class SportsInstallation extends Model
             ->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
                 return $query->where('sports_installations.townhalls_id', $filters['townhalls_id']);
             })
-            ->where('r.states_id', config('states.active'))
+            ->where('r.states_id', config('constants.states.active'))
             ->when($filters['rented'], function ($query) {
                 return $query->where('r.leasable', 1);
             });

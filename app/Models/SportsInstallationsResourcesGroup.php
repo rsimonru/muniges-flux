@@ -26,7 +26,7 @@ class SportsInstallationsResourcesGroup extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = ['sports_installations_resources', 'sports_installation', 'sports_installations_groups_slots']
+        array $with = []
     ) {
 
         $oQuery = static::select('sports_installations_resources_groups.*')
@@ -42,7 +42,7 @@ class SportsInstallationsResourcesGroup extends Model
                 $query->whereRaw('lower(sports_installations_resources_groups.name->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['name']).'%"');
             })
             ->when(isset($filters['active']), function ($query) {
-                $query->where('r.states_id', config('states.active'));
+                $query->where('r.states_id', config('constants.states.active'));
             })
             ->when(isset($filters['rented']) && ! empty($filters['rented']), function ($query) {
                 $query->where('r.leasable', 1);
@@ -82,7 +82,7 @@ class SportsInstallationsResourcesGroup extends Model
                     ->where('s.to_date', '>=', $filters['day']);
             })
             ->where('sports_installations_resources_groups.installations_id', $filters['installations_id'])
-            ->where('r.states_id', config('states.active'))
+            ->where('r.states_id', config('constants.states.active'))
             ->whereNotExists(function ($query) use ($filters) {
                 $date = $filters['day']->startOfDay();
                 $query->select(DB::raw(1))
@@ -97,7 +97,7 @@ class SportsInstallationsResourcesGroup extends Model
         //     $query->select(DB::raw(1))
         //         ->from('sports_installations_resources as r')
         //         ->whereColumn('r.groups_id', 'sports_installations_resources_groups.id')
-        //         ->where('r.states_id', config('states.active'))
+        //         ->where('r.states_id', config('constants.states.active'))
         //         ;
         // })
         // ->when(isset($filters['rented']) && !empty($filters['rented']), function($query) {

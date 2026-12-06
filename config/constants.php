@@ -1,57 +1,60 @@
 <?php
 
 return [
-	'roles' => [
-		"citizen" => 1,
-		"collaborator" => 2,
-		"employee" => 3,
-		"responsable" => 4,
-		"administrator" => 5,
-		"superadmin" => 6
-	],
+    'roles' => [
+        'citizen' => 1,
+        'collaborator' => 2,
+        'employee' => 3,
+        'responsable' => 4,
+        'administrator' => 5,
+        'superadmin' => 6,
+    ],
     'levels' => [
-		"citizen" => 1,
-		"collaborator" => 2,
-		"employee" => 3,
-		"responsable" => 4,
-		"administrator" => 5,
-		"superadmin" => 6,
-        "basic" => 7
-	],
-	'pagination' => [
-		'DEFAULT_PAGE_RECORDS' => 150,
-		'LIMIT_PAGE_RECORDS' => 1000
-	],
-	'months' => [
-		1 => 'Enero',
-		2 => 'Febrero',
-		3 => 'Marzo',
-		4 => 'Abril',
-		5 => 'Mayo',
-		6 => 'Junio',
-		7 => 'Julio',
-		8 => 'Agosto',
-		9 => 'Septiembre',
-		10 => 'Octubre',
-		11 => 'Noviembre',
-		12 => 'Diciembre',
-	],
-	'days' => [
-		1 => ['es' => 'Lunes', 'en' => 'Monday'],
-		2 => ['es' => 'Martes', 'en' => 'Tuesday'],
-		3 => ['es' => 'Miercoles', 'en' => 'Wednesday'],
-		4 => ['es' => 'Jueves', 'en' => 'Thursday'],
-		5 => ['es' => 'Viernes', 'en' => 'Friday'],
-		6 => ['es' => 'Sabado', 'en' => 'Saturday'],
-		7 => ['es' => 'Domingo', 'en' => 'Sunday'],
-	],
+        'citizen' => 1,
+        'collaborator' => 2,
+        'employee' => 3,
+        'responsable' => 4,
+        'administrator' => 5,
+        'superadmin' => 6,
+        'basic' => 7,
+    ],
+    'users' => [
+        'system' => 1,
+    ],
+    'pagination' => [
+        'DEFAULT_PAGE_RECORDS' => 150,
+        'LIMIT_PAGE_RECORDS' => 1000,
+    ],
+    'months' => [
+        1 => 'Enero',
+        2 => 'Febrero',
+        3 => 'Marzo',
+        4 => 'Abril',
+        5 => 'Mayo',
+        6 => 'Junio',
+        7 => 'Julio',
+        8 => 'Agosto',
+        9 => 'Septiembre',
+        10 => 'Octubre',
+        11 => 'Noviembre',
+        12 => 'Diciembre',
+    ],
+    'days' => [
+        1 => ['es' => 'Lunes', 'en' => 'Monday'],
+        2 => ['es' => 'Martes', 'en' => 'Tuesday'],
+        3 => ['es' => 'Miercoles', 'en' => 'Wednesday'],
+        4 => ['es' => 'Jueves', 'en' => 'Thursday'],
+        5 => ['es' => 'Viernes', 'en' => 'Friday'],
+        6 => ['es' => 'Sabado', 'en' => 'Saturday'],
+        7 => ['es' => 'Domingo', 'en' => 'Sunday'],
+    ],
     'date_type' => [
-		'insert_at' => 'Fecha alta',
-		'customer_date' => 'Fecha cliente',
-		'expiration_date' => 'Fecha vencimiento',
-		'delivery_date' => 'Fecha entrega',
-		'last_login' => 'Última conexión',
-	],
+        'insert_at' => 'Fecha alta',
+        'customer_date' => 'Fecha cliente',
+        'expiration_date' => 'Fecha vencimiento',
+        'delivery_date' => 'Fecha entrega',
+        'last_login' => 'Última conexión',
+    ],
     'templates_objects' => [
         'payment' => 1,
         'notification' => 2,
@@ -114,6 +117,6 @@ return [
         'denied' => 13,
     ],
     'menus' => [
-        'employee_portal' => 78
-    ]
+        'employee_portal' => 78,
+    ],
 ];

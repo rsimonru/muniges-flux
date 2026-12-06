@@ -99,7 +99,7 @@ class SportsInstallationsReservation extends Model
                 $reservations = static::emtGet(0, -1, [], [
                     'groups_id' => $params['groups_id'],
                     'date' => [$this->from_date, $this->to_date],
-                    'states_ids' => [config('states.pending'), config('states.rented'), config('states.reserved')],
+                    'states_ids' => [config('constants.states.pending'), config('constants.states.rented'), config('constants.states.reserved')],
                 ]);
                 $tickets_count = 0;
                 $tickets_vat_count = 0;
@@ -153,7 +153,7 @@ class SportsInstallationsReservation extends Model
                 $bcode->observations = trans_choice('sports.reservations', 1).' '.$group->sports_installation->name.' - '.$resource->name.
                     ' ('.$this->from_date->format('d/m/Y H:i').' - '.$this->to_date->format('H:i').')'.
                     (($group->slot < 0) ? ' - '.__('sports.tickets').': '.$this->tickets.', '.__('sports.reduced_tickets').': '.$this->tickets2 : '');
-                $bcode->states_id = config('states.pending');
+                $bcode->states_id = config('constants.states.pending');
                 $bcode->amount = $params['amount'];
                 $bcode->save();
 

@@ -3,6 +3,7 @@
 return [
     'change_password' => 'Cambiar contraseña',
     'logout' => 'Salir',
+    'home' => 'Inicio',
 
     'description' => 'Descripción',
     'observations' => 'Observaciones',
@@ -70,6 +71,7 @@ return [
     'choose_group' => 'Elegir grupo',
     'choose_type' => 'Elegir tipo',
     'choose' => 'Elegir',
+    'choose_date' => 'Elegir fecha',
     'change_theme' => 'Cambiar tema',
     'search' => 'Buscar',
     'no_records_found' => 'No se han encontrado registros',

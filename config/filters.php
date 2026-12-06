@@ -143,10 +143,14 @@ return [
             'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
             'search' => '',
             'events_id' => '',
+            'activities_ids' => '',
+            'states_id' => '',
         ],
         [
             'search' => ['text', null, 'Filtro rápido'],
-            'events_id' => ['text', null, 'Eventos'],
+            'events_id' => ['array', 'Select:sports_events', 'Eventos'],
+            'activities_ids' => ['array', 'Select:sports_events_activities', 'Actividades'],
+            'states_id' => ['array', 'Select:states', 'Estados'],
         ],
     ],
     'sports-registrations-payments' => [
@@ -156,13 +160,26 @@ return [
             'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
             'search' => '',
             'events_id' => '',
+            'payments_id' => '',
+            'activities_ids' => '',
         ],
         [
             'search' => ['text', null, 'Filtro rápido'],
-            'events_id' => ['text', null, 'Eventos'],
-            'activities_ids' => ['text', null, 'Actividades'],
-            'payments_id' => ['text', null, 'Tipos de pago'],
-            'states_id' => ['text', null, 'Estados'],
+            'events_id' => ['array', 'Select:sports_events', 'Eventos'],
+            'activities_ids' => ['array', 'Select:sports_events_activities', 'Actividades'],
+            'payments_id' => ['array', 'Select:sports_events_payments', 'Tipos de pago'],
+            'states_id' => ['array', 'Select:states', 'Estados'],
+        ],
+    ],
+    'sports-installations' => [
+        [
+            'sort' => 'sports_installations.created_at',
+            'order' => 'desc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
         ],
     ],
 ];

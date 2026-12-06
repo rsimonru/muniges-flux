@@ -94,7 +94,7 @@ class SportsEventsRegistration extends Model
             ->when(isset($filters['activity_states_id']) && ! empty($filters['activity_states_id']), function ($query) use ($filters) {
                 return $query->whereHas('sports_events_registrations_activities', function ($query) use ($filters) {
                     return $query->where('sports_events_registrations_activities.states_id', $filters['activity_states_id']);
-                });
+                })->dd();
             })
             ->when(isset($filters['duplicates']) && ! empty($filters['duplicates']), function ($query) use ($filters) {
                 return $query->where('sports_events_registrations.name', $filters['duplicates']['name'])
@@ -131,7 +131,7 @@ class SportsEventsRegistration extends Model
     public function sports_events_registrations_activities()
     {
         return $this->hasMany(SportsEventsRegistrationsActivity::class, 'registrations_id', 'id')
-            ->where('sports_events_registrations_activities.states_id', config('states.active'));
+            ->where('sports_events_registrations_activities.states_id', config('constants.states.active'));
     }
 
     public function sports_events_registrations_activities_all()

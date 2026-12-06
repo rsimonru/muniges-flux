@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\SportsInstallationsPass;
 use App\Models\TreasuryBillingCode;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class SportsCancelPasses extends Command
 {
@@ -41,20 +41,20 @@ class SportsCancelPasses extends Command
     public function handle()
     {
         $ids = SportsInstallationsPass::select('id')
-        ->where('expiration_date','<=', Carbon::now())
-        ->where('states_id', config('states.pending'))
-        ->get()->toArray();
+            ->where('expiration_date', '<=', Carbon::now())
+            ->where('states_id', config('constants.states.pending'))
+            ->get()->toArray();
 
-        if (length($ids)>0) {
-            TreasuryBillingCode::whereIn('models_id',$ids)
-            ->where('model', 'App\Models\SportsInstallationsReservation')
-            ->update([
-                'states_id' => config('states.cancelled')
-            ]);
-            SportsInstallationsPass::whereIn('id',$ids)
-            ->update([
-                'states_id' => config('states.cancelled')
-            ]);
+        if (length($ids) > 0) {
+            TreasuryBillingCode::whereIn('models_id', $ids)
+                ->where('model', 'App\Models\SportsInstallationsReservation')
+                ->update([
+                    'states_id' => config('constants.states.cancelled'),
+                ]);
+            SportsInstallationsPass::whereIn('id', $ids)
+                ->update([
+                    'states_id' => config('constants.states.cancelled'),
+                ]);
         }
 
         return 0;

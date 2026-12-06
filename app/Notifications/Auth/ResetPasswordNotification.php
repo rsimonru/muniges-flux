@@ -5,17 +5,20 @@ namespace App\Notifications\Auth;
 use Devlab\LaravelMailer\CustomMail\CustomMailChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class ResetPasswordNotification extends Notification // implements ShouldQueue
 {
     // use Queueable;
 
     public $token;
+
     public $user;
+
     public $townhall_id;
+
     public $townhall_data;
 
     /**
@@ -41,8 +44,9 @@ class ResetPasswordNotification extends Notification // implements ShouldQueue
 
     public function toCustomMail(object $notifiable)
     {
-        $to = get_class($notifiable) == AnonymousNotifiable::class ?  $notifiable->routes['mail'] : $notifiable->email;
-        $url = url(route('reset.password', ['token' => $this->token, 'email' => $to], false));
+        $to = get_class($notifiable) == AnonymousNotifiable::class ? $notifiable->routes['mail'] : $notifiable->email;
+        // $url = url(route('password.reset', ['token' => $this->token, 'email' => $to], false));
+        $url = url(route('password.reset', ['token' => $this->token], false).'?email='.$to);
 
         return (new MailMessage)
             ->from(config('mail.from.address'), config('mail.from.name'))

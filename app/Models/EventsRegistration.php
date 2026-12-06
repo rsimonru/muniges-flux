@@ -91,7 +91,7 @@ class EventsRegistration extends Model
     public function events_registrations_activities()
     {
         return $this->hasMany(EventsRegistrationsActivity::class, 'registrations_id', 'id')
-            ->where('events_registrations_activities.states_id', config('states.active'))
+            ->where('events_registrations_activities.states_id', config('constants.states.active'))
             ->with('events_activity');
     }
 

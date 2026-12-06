@@ -31,7 +31,7 @@ class ShowsEventsSession extends Model
 
         $oQuery = static::select('shows_events_sessions.*')
             ->selectRaw('count(t.id) as count_tickets, sum(if(t.types_id=1,1,0)) as count_general, sum(if(t.types_id=2,1,0)) as count_protocol, sum(if(t.types_id=3,1,0)) as count_ticket_office')
-            ->selectRaw('sum(if(t.states_id in (?),1,0)) as count_used', [config('states.payed').','.config('states.pending').','.config('states.reserved')])
+            ->selectRaw('sum(if(t.states_id in (?),1,0)) as count_used', [config('constants.states.payed').','.config('constants.states.pending').','.config('constants.states.reserved')])
             ->join('shows_events as e', 'e.id', 'shows_events_sessions.events_id')
             ->join('shows as s', 's.id', 'e.shows_id')
             ->leftJoin('shows_tickets as t', 't.sessions_id', 'shows_events_sessions.id')

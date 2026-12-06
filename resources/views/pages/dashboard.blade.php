@@ -10,9 +10,9 @@ new class extends Component
     public function with(): array
     {
         return [
-            'pageTitle' => __('general.dashboard'),
+            'pageTitle' => __('generic.home'),
             'breadcrumbs' => [
-                ['label' => __('general.dashboard'), 'url' => null],
+                ['label' => __('generic.home'), 'url' => null],
             ],
         ];
     }

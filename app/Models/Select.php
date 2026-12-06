@@ -44,14 +44,14 @@ class Select extends Model
         $oSelect = [];
 
         switch ($vcSelect) {
-            case "colors":
+            case 'colors':
                 $oSelect = [
-                    ["value" => "zinc", "option" => "zinc"], ["value" => "red", "option" => "red"], ["value" => "orange", "option" => "orange"],
-                    ["value" => "amber", "option" => "amber"], ["value" => "yellow", "option" => "yellow"], ["value" => "lime", "option" => "lime"],
-                    ["value" => "green", "option" => "green"], ["value" => "emerald", "option" => "emerald"], ["value" => "teal", "option" => "teal"],
-                    ["value" => "cyan", "option" => "cyan"], ["value" => "sky", "option" => "sky"], ["value" => "blue", "option" => "blue"],
-                    ["value" => "indigo", "option" => "indigo"], ["value" => "violet", "option" => "violet"], ["value" => "purple", "option" => "purple"],
-                    ["value" => "fuchsia", "option" => "fuchsia"], ["value" => "pink", "option" => "pink"], ["value" => "rose", "option" => "rose"]
+                    ['value' => 'zinc', 'option' => 'zinc'], ['value' => 'red', 'option' => 'red'], ['value' => 'orange', 'option' => 'orange'],
+                    ['value' => 'amber', 'option' => 'amber'], ['value' => 'yellow', 'option' => 'yellow'], ['value' => 'lime', 'option' => 'lime'],
+                    ['value' => 'green', 'option' => 'green'], ['value' => 'emerald', 'option' => 'emerald'], ['value' => 'teal', 'option' => 'teal'],
+                    ['value' => 'cyan', 'option' => 'cyan'], ['value' => 'sky', 'option' => 'sky'], ['value' => 'blue', 'option' => 'blue'],
+                    ['value' => 'indigo', 'option' => 'indigo'], ['value' => 'violet', 'option' => 'violet'], ['value' => 'purple', 'option' => 'purple'],
+                    ['value' => 'fuchsia', 'option' => 'fuchsia'], ['value' => 'pink', 'option' => 'pink'], ['value' => 'rose', 'option' => 'rose'],
                 ];
                 break;
             case 'contacts_groups':
@@ -225,13 +225,17 @@ class Select extends Model
                 break;
             case 'sports_events_activities':
                 $oSelect = SportsEventsActivity::select('id as value', 'name->'.app()->getLocale().' as option')
-                    ->where('sports_events_activities.events_id', $parameter1)
+                    ->when(! empty($parameter1), function ($query) use ($parameter1) {
+                        return $query->where('sports_events_activities.events_id', $parameter1);
+                    })
                     ->orderBy('sports_events_activities.name->'.app()->getLocale(), 'asc')
                     ->get()->toArray();
                 break;
             case 'sports_events_payments':
                 $oSelect = SportsEventsPayment::select('id as value', 'description->'.app()->getLocale().' as option')
-                    ->where('sports_events_payments.events_id', $parameter1)
+                    ->when(! empty($parameter1), function ($query) use ($parameter1) {
+                        return $query->where('sports_events_payments.events_id', $parameter1);
+                    })
                     ->orderBy('sports_events_payments.description->'.app()->getLocale(), 'asc')
                     ->get()->toArray();
                 break;
@@ -292,13 +296,17 @@ class Select extends Model
                     ->get()->toArray();
                 break;
             case 'states':
-                $oSelect = State::select('states.id as value', 'states.description->'.app()->getLocale().' as option')
-                    ->join('states_models as sm', function ($join) use ($parameter1) {
+                $query = State::select('states.id as value', 'states.description->'.app()->getLocale().' as option');
+                if (! empty($parameter1)) {
+                    $query->join('states_models as sm', function ($join) use ($parameter1) {
                         $join->on('sm.states_id', 'states.id')
                             ->where('sm.model', $parameter1);
                     })
-                    ->orderBy('sm.order', 'asc')
-                    ->get()->toArray();
+                        ->orderBy('sm.order', 'asc');
+                } else {
+                    $query->orderBy('states.id', 'asc');
+                }
+                $oSelect = $query->get()->toArray();
                 break;
             case 'templates':
                 $oSelect = Template::select('id as value', 'description as option')

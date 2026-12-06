@@ -55,11 +55,11 @@ trait WithExtensions
         }
     }
 
-    public static function getModelData($oQuery, $iModel_id, $iRecordsInPage = 0, $aWithDerived = [], $keyBy = 'id', $pageNumber = null, $aAggregates = [], $aCounts = [])
+    public static function getModelData($oQuery, $iModel_id, $iRecordsInPage = 0, $aWith = [], $keyBy = 'id', $pageNumber = null, $aAggregates = [], $aCounts = [])
     {
 
-        if (! empty($aWithDerived)) {
-            $oQuery->with($aWithDerived);
+        if (! empty($aWith)) {
+            $oQuery->with($aWith);
         }
         if (! empty($aAggregates)) {
             foreach ($aAggregates as $aggregate) {

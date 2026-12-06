@@ -230,8 +230,8 @@ $classes = Flux::classes()
                 type="{{ $useAutonumeric ? 'text' : $type }}"
                 inputmode="{{ $useAutonumeric ? 'decimal' : ($type === 'number' ? 'numeric' : 'text') }}"
                 {{-- Leave file inputs unstyled... --}}
-                {{ $useAutonumeric 
-                    ? $attributes->except(['class', 'wire:model', 'wire:model.live', 'wire:model.defer', 'type'])->class($type === 'file' ? '' : $classes) 
+                {{ $useAutonumeric
+                    ? $attributes->except(['class', 'wire:model', 'wire:model.live', 'wire:model.defer', 'type'])->class($type === 'file' ? '' : $classes)
                     : $attributes->except('class')->class($type === 'file' ? '' : $classes) }}
                 @isset ($name) name="{{ $name }}" @endisset
                 @if (!$useAutonumeric && $maskDynamic) x-mask:dynamic="{{ $maskDynamic }}" @elseif (!$useAutonumeric && $mask) x-mask="{{ $mask }}" @endif

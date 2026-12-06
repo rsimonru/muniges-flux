@@ -3,6 +3,7 @@
 return [
     'change_password' => 'Change password',
     'logout' => 'Log out',
+    'home' => 'Home',
 
     'description' => 'Description',
     'observations' => 'Observations',
@@ -65,6 +66,7 @@ return [
     'sequential' => 'Sequential',
 
     'choose_file' => 'Choose file',
+    'choose_date' => 'Choose date',
     'no_file_chosen' => 'No file chosen',
     'choose_state' => 'Choose state',
     'choose_user' => 'Choose user',

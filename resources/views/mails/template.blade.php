@@ -62,18 +62,20 @@
 <body>
     <table class="email-container" align="center" width="100%" cellspacing="0" cellpadding="0" border="0">
         <tr>
-            <td>
+            <td width="100%">
                 <table class="email-header" width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
                         <td align="right" valign="middle">
-                            <img src="{{ url('/storage/aytos/'.$townhall_id.'/logo_peq.png') }}" width="50" class="mt-1" />
+                            <img src="{{ url('/storage/townhalls/'.$townhall->id.'/logo_med.png') }}" width="50" class="mt-1" />
                         </td>
                         <td align="left" valign="middle">
-                            {{ $townhall_data['name'] }}
+                            {{ $townhall->name }}
                         </td>
                     </tr>
                 </table>
+
                 @yield('content')
+
                 <table class="line" width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
                         <td style="padding: 5px 0;">
@@ -96,7 +98,6 @@
                     </tr>
                 </table>
 
-
                 <table class="line" width="100%" cellspacing="0" cellpadding="0" border="0">
                     <tr>
                         <td style="padding: 5px 0;">
@@ -118,7 +119,6 @@
                     </tr>
                 </table>
             </td>
-
         </tr>
     </table>
 

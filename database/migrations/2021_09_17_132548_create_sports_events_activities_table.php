@@ -20,6 +20,8 @@ class CreateSportsEventsActivitiesTable extends Migration
             $table->smallInteger('quota', false, true);
             $table->smallInteger('registered', false, true)->default(0);
             $table->smallInteger('sequential', false, true)->default(0);
+            $table->date('birthday_from')->nullable();
+            $table->date('birthday_to')->nullable();
             $table->timestamps();
 
             $table->foreign('events_id')

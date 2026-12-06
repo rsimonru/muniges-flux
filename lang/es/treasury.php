@@ -76,7 +76,6 @@ return [
     'surcharge_percent' => 'Recargo',
     'protocol' => 'Protocolo',
     'notary' => 'Notario',
-    'notary' => 'Notario',
     'contact_info' => 'Información de contacto',
     'concept_info' => 'Conceptos liquidables (indicar unidades en cada concepto elegido)',
     'amounts' => 'Importes',

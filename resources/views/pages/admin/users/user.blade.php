@@ -275,7 +275,7 @@ new class extends Component {
                         <flux:error name="email" />
                     </flux:field>
                     <flux:select wire:model="level_id" variant="combobox"
-                        label="{{ __('generic.type') }} {{ $this->level_number }}"
+                        label="{{ __('generic.type') }}"
                         placeholder="{{ __('generic.choose') }}">
                         @foreach ($levels as $level)
                             <flux:select.option :value="$level->id">{{ $level->name }}</flux:select.option>

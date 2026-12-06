@@ -26,21 +26,23 @@ class SportsInstallationsResource extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = ['sports_installations_resources_group', 'state']
+        array $with = [],
+        array $withCount = [],
     ) {
 
         $oQuery = static::select('sports_installations_resources.*')
             ->selectRaw('count(r.id) as reservations_count')
-            ->join('sports_installations_resources_groups as g', 'g.id', 'sports_installations_resources.groups_id')
             ->leftJoin('sports_installations_reservations as r', 'r.resources_id', 'sports_installations_resources.id')
             ->when($model_id > 0, function ($query) use ($model_id) {
                 return $query->where('sports_installations_resources.id', $model_id);
             })
             ->when(isset($filters['groups_id']) && ! empty($filters['groups_id']), function ($query) use ($filters) {
-                return $query->where('sports_installations_resources.groups_id', $filters['groups_id']);
+                return $query->whereInto('sports_installations_resources.groups_id', $filters['groups_id']);
             })
             ->when(isset($filters['installations_id']) && ! empty($filters['installations_id']), function ($query) use ($filters) {
-                return $query->where('g.installations_id', $filters['installations_id']);
+                return $query->whereHas('sports_installations_resources_group.sports_installation', function ($q) use ($filters) {
+                    $q->whereInto('sports_installations.id', $filters['installations_id']);
+                });
             })
             ->when(isset($filters['name']) && ! empty($filters['name']), function ($query) use ($filters) {
                 $query->whereRaw('lower(sports_installations_resources.name->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['name']).'%"');
@@ -52,7 +54,8 @@ class SportsInstallationsResource extends Model
         }
 
         // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return static::getModelData(oQuery: $oQuery, iModel_id: $model_id, iRecordsInPage: $records_in_page, aWith: $with, aCounts: $withCount);
+
     }
 
     /**
@@ -75,7 +78,7 @@ class SportsInstallationsResource extends Model
                     ->where('s.'.strtolower($filters['day']->shortEnglishDayOfWeek), 1);
             })
             ->where('sports_installations_resources.groups_id', $filters['groups_id'])
-            ->where('sports_installations_resources.states_id', config('states.active'))
+            ->where('sports_installations_resources.states_id', config('constants.states.active'))
             ->when($filters['rented'], function ($query) {
                 return $query->where('sports_installations_resources.leasable', 1);
             })
@@ -99,6 +102,10 @@ class SportsInstallationsResource extends Model
     public function sports_installations_resources_group()
     {
         return $this->hasOne(SportsInstallationsResourcesGroup::class, 'id', 'groups_id')->with('sports_installation');
+    }
+    public function sports_installations_reservations()
+    {
+        return $this->hasMany(SportsInstallationsReservation::class, 'resources_id', 'id');
     }
 
     public function state()
