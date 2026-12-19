@@ -23,14 +23,14 @@ new class extends Component {
 
     public function mount(): void
     {
-        $this->installationId = SportsInstallation::query()->orderBy('name')->value('id');
+        $this->installationId = SportsInstallation::query()->orderBy('name->'.app()->getLocale())->value('id');
         $this->date = Carbon::today();
     }
 
     #[Computed]
     public function installations()
     {
-        return SportsInstallation::query()->orderBy('name')->get(['id', 'name']);
+        return SportsInstallation::query()->orderBy('name->'.app()->getLocale())->get(['id', 'name']);
     }
 
     /**
@@ -140,6 +140,11 @@ new class extends Component {
 
         $this->selectedDate = $selectedDate;
 
+        $date = Carbon::parse($selectedDate);
+        if ($date->isPast()) {
+            Flux::toast(variant: 'danger', text: __('sports.no_reservations_available'));
+            return;
+        }
         $this->showNewReservationModal = true;
     }
 
@@ -197,8 +202,6 @@ new class extends Component {
             Flux::toast(variant: 'success', text: __('sports.registration_sent_successfully'));
         }
     }
-
-
 
     /**
      * @return string
