@@ -157,7 +157,7 @@ new class extends Component {
             records_in_page: -1,
             sort: [$this->sortField => $this->sortDirection],
             filters: ['installations_id' => $this->installationId],
-            with: ['sports_installations_resources']
+            with: ['sports_installations_resources', 'sports_installations_groups_slots']
         );
         $this->resources = SportsInstallationsResource::emtGet(
             records_in_page: -1,
@@ -206,7 +206,7 @@ new class extends Component {
                     </flux:table.cell>
                     <flux:table.cell align="center">{{ decimal2string($resource_group->price, 'number2') }}</flux:table.cell>
                     <flux:table.cell align="center">{{ decimal2string($resource_group->price2, 'number2') }}</flux:table.cell>
-                    <flux:table.cell align="center">{{ $resource_group->slot }}</flux:table.cell>
+                    <flux:table.cell align="center">{{ $resource_group->sports_installations_groups_slots->description }}</flux:table.cell>
                     <flux:table.cell align="center">{{ $resource_group->max_slot }} / {{ $resource_group->min_slot }}</flux:table.cell>
                     <flux:table.cell align="center">{{ $resource_group->capacity }}</flux:table.cell>
                     <flux:table.cell align="center">

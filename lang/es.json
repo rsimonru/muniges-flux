@@ -28,5 +28,13 @@
     "Center": "Centro",
     "Right": "Derecha",
     "Undo": "Deshacer",
-    "Redo": "Rehacer"
+    "Redo": "Rehacer",
+
+    "Mon": "Lun",
+    "Tue": "Mar",
+    "Wed": "Mié",
+    "Thu": "Jue",
+    "Fri": "Vie",
+    "Sat": "Sáb",
+    "Sun": "Dom"
 }

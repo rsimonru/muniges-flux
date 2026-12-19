@@ -39,6 +39,9 @@ $strokeWidth = match ($variant) {
     aria-hidden="true"
     data-slot="icon"
 >
-  <circle cx="12" cy="12" r="10" />
-  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10" />
+  <path d="m11 10-4 5" />
+  <path d="M2 15q2.5 2 5 0t5 0 5 0 5 0" />
+  <path d="M2 20q2.5 2 5 0t5 0 5 0 5 0" />
+  <path d="M6 4s.17 4.706 5 6c.978.262 2.092.617 2.745 1C16.315 12.507 17 15 17 15" />
+  <circle cx="14.914" cy="6.414" r="1" fill="currentColor" />
 </svg>

@@ -13,6 +13,8 @@ class PdfFile
 
     public $documents = [];
 
+    public $records = [];
+
     public $documents_data = [];
 
     public $data = [];

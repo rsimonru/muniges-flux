@@ -83,7 +83,8 @@ class SportsInstallationsHoliday extends Model
      */
     public function save(array $options = [], $do_log = true)
     {
-        $holidays = static::where('installations_id', $this->installations_id)->where('date', $this->date)->get();
+        $holidays = static::where('installations_id', $this->installations_id)
+            ->whereDate('date', $this->date->toDateString())->get();
         if (length($holidays) == 0) {
             parent::save($options); // Calls Default Save
 

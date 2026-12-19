@@ -110,7 +110,7 @@ return [
         'active' => 6,
         'inactive' => 7,
         'reserved' => 8,
-        'retend' => 9,
+        'rented' => 9,
         'unused' => 10,
         'requested' => 11,
         'approved' => 12,

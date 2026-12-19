@@ -135,13 +135,9 @@ new class extends Component {
                             </flux:table.cell>
 
                             <flux:table.cell class="text-center">
-                                @if($installation->icon_class == 'fas fa-basketball-ball')
                                 <div class="flex gap-2 justify-center">
-                                    <flux:icon.basketball-ball class="size-6" variant="outline" />
+                                    <flux:icon name="{{ $installation->icon_class }}" class="size-6" variant="outline" />
                                 </div>
-                                @else
-                                    {{ $installation->icon_class }}
-                                @endif
                             </flux:table.cell>
                             <flux:table.cell class="text-center">{{ $installation->created_at?->format('d/m/Y') }}</flux:table.cell>
 

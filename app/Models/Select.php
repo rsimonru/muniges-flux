@@ -270,11 +270,11 @@ class Select extends Model
                 break;
             case 'sports_installations_icons':
                 $oSelect = [
-                    ['value' => 'fas fa-basketball-ball', 'option' => '<i class="fas fa-lg fa-basketball-ball"></i>'],
-                    ['value' => 'fas fa-table-tennis', 'option' => '<i class="fas fa-lg fa-table-tennis"></i>'],
-                    ['value' => 'fas fa-baseball-ball', 'option' => '<i class="fas fa-lg fa-baseball-ball"></i>'],
-                    ['value' => 'fas fa-futbol', 'option' => '<i class="fas fa-lg fa-futbol"></i>'],
-                    ['value' => 'fas fa-swimmer', 'option' => '<i class="fas fa-lg fa-swimmer"></i>'],
+                    ['value' => 'basketball', 'option' => 'basketball'],
+                    ['value' => 'tennis-ball', 'option' => 'tennis-ball'],
+                    ['value' => 'baseball', 'option' => 'baseball'],
+                    ['value' => 'football', 'option' => 'football'],
+                    ['value' => 'person-swimming', 'option' => 'person-swimming'],
                 ];
                 break;
             case 'staff_areas':

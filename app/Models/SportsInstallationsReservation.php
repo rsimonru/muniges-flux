@@ -123,10 +123,10 @@ class SportsInstallationsReservation extends Model
                         return -1; // There are no resources
                     }
                 } else {
-                    if (($tickets_count + $reservation->tickets + $reservation->tickets2) > $group->capacity) {
+                    if (($tickets_count + $this->tickets + $this->tickets2) > $group->capacity) {
                         return -2; // Out of capacity
                     }
-                    if (($tickets_vat_count + $reservation->tickets + $reservation->tickets2) > $group->max_tickets) {
+                    if (($tickets_vat_count + $this->tickets + $this->tickets2) > $group->max_tickets) {
                         return -3; // Max tickets reached
                     }
                 }

@@ -66,6 +66,7 @@ new class extends Component {
             ],
             'procedures' => Select::emtGet('treasury_procedures', 1),
             'templates' => $this->templates(config('constants.templates_objects.reservation')),
+            'installation_icons' => Select::emtGet('sports_installations_icons'),
         ];
     }
 
@@ -130,7 +131,7 @@ new class extends Component {
             <flux:button size="sm" variant="primary" color="blue" icon="save" wire:click="saveInstallation">
                 {{ __('generic.button_save') }}
             </flux:button>
-            @if($installation->sports_installations_resources_groups_count == 0)
+            @if(empty($installation) || $installation->sports_installations_resources_groups_count == 0)
             <flux:button size="sm" variant="danger" icon="trash"
                 x-on:click="$wire.showDeleteModal = true; $wire.deleteId={{ $installation_id }};"
                 tooltip="{{ __('generic.button_delete') }}"
@@ -151,7 +152,7 @@ new class extends Component {
             </flux:tabs>
 
             <flux:tab.panel name="general-tab" class="pt-2! flex flex-1 min-h-0 overflow-y-auto">
-                <form class="grid gap-4 md:grid-cols-12" wire:submit="saveInstallation">
+                <form class="grid w-full content-start gap-4 md:grid-cols-12" wire:submit="saveInstallation">
                     <div class="md:col-span-4">
                         <flux:input wire:model="name" label="{{ __('generic.name') }}" />
                         <flux:error name="name" />
@@ -160,9 +161,9 @@ new class extends Component {
                         <flux:input wire:model="address" label="{{ __('generic.address') }}" />
                     </div>
                     <div class="md:col-span-2">
-                        <flux:select wire:model="icon_class" variant="combobox" label="{{ __('sports.icon') }}" placeholder="{{ __('generic.choose') }}">
-                            @foreach ($procedures as $procedure)
-                                <flux:select.option :value="$procedure['value']">{{ $procedure['option'] }}</flux:select.option>
+                        <flux:select wire:model="icon_class" variant="listbox" label="{{ __('sports.icon') }}" placeholder="{{ __('generic.choose') }}">
+                            @foreach ($installation_icons as $installation_icon)
+                                <flux:select.option :value="$installation_icon['value']" :icon="$installation_icon['option']"></flux:select.option>
                             @endforeach
                         </flux:select>
                     </div>
@@ -204,16 +205,16 @@ new class extends Component {
                     <livewire:pages::sports.installations.installation-resources :id="$installation_id" />
                 </flux:tab.panel>
                 <flux:tab.panel name="passes-tab" class="pt-1! flex-1 min-h-0 overflow-y-auto">
-                    {{-- <livewire:pages::sports.installations.installation-passes :id="$installation_id" /> --}}
+                    <livewire:pages::sports.installations.installation-passes :id="$installation_id" />
                 </flux:tab.panel>
                 <flux:tab.panel name="schedules-tab" class="pt-1! flex-1 min-h-0 overflow-y-auto">
-                    {{-- <livewire:pages::sports.installation-schedules :id="$installation->id" /> --}}
+                    <livewire:pages::sports.installations.installation-schedules :id="$installation_id" />
                 </flux:tab.panel>
                 <flux:tab.panel name="holidays-tab" class="pt-1! flex-1 min-h-0 overflow-y-auto">
-                    {{-- <livewire:pages::sports.installation-holidays :id="$installation->id" /> --}}
+                    <livewire:pages::sports.installations.installation-holidays :id="$installation_id" />
                 </flux:tab.panel>
                 <flux:tab.panel name="users-tab" class="pt-1! flex-1 min-h-0 overflow-y-auto">
-                    {{-- <livewire:pages::sports.installation-users :id="$installation->id" /> --}}
+                    <livewire:pages::sports.installations.installation-users :id="$installation_id" />
                 </flux:tab.panel>
             @endif
         </flux:tab.group>

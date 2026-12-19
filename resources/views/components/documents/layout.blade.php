@@ -33,10 +33,10 @@
             @endif
         </div>
     </div>
-    <div class="flex-1 flex items-start max-md:flex-col min-h-0 overflow-auto">
-        <div class="flex-1 self-stretch">
-            <div class="mt-2 w-full">
-                <div class="my-2 w-full max-w-full space-y-6">
+    <div class="flex-1 flex items-start max-md:flex-col min-h-0">
+        <div class="flex-1 self-stretch h-full min-h-0">
+            <div class="mt-2 w-full h-full min-h-0">
+                <div class="my-2 w-full max-w-full h-full min-h-0 space-y-6">
                     <!-- Search Bar -->
                     <div class="flex items-center gap-2">
                         <div class="w-full">

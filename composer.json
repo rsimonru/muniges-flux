@@ -25,6 +25,7 @@
         "spatie/image": "^3.9",
         "spatie/laravel-permission": "^7.4",
         "spatie/laravel-translatable": "^6.14",
+        "ssheduardo/redsys-laravel": "^1.5",
         "tecnickcom/tcpdf": "^6.11"
     },
     "require-dev": {

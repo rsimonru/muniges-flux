@@ -315,7 +315,7 @@ new class extends Component {
     >
         <x-slot:buttons>
             @if ($registrations_id)
-            <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF">PDF</flux:button>
+                <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF">PDF</flux:button>
                 <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail">{{ __('generic.button_send') }}</flux:button>
             @endif
             @if ($registrations_id && $registration->sports_events_registrations_payments()->doesntExist())

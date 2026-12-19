@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TestController;
+use App\Http\Controllers\RedsysController;
 use Illuminate\Support\Facades\Route;
 
 // Route::view('/', 'welcome')->name('home');
@@ -8,6 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return response()->redirectTo(route('login'));
 })->name('home');
+
+// Redsys webhook
+Route::post('/redsys-wh', [RedsysController::class, 'paymentWH'])->name('redsys.wh');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/test', [TestController::class, 'test'])->name('test');
@@ -60,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('sports/installations', 'pages::sports.installations.index')->name('sports.installations.index');
     Route::livewire('sports/installations/create', 'pages::sports.installations.installation')->name('sports.installations.create');
     Route::livewire('sports/installations/{id}/edit', 'pages::sports.installations.installation')->name('sports.installations.edit');
+    Route::livewire('sports/reservations', 'pages::sports.reservations.index')->name('sports.reservations.index');
 });
 
 require __DIR__.'/settings.php';

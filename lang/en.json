@@ -28,5 +28,13 @@
     "Center": "Center",
     "Right": "Right",
     "Undo": "Undo",
-    "Redo": "Redo"
+    "Redo": "Redo",
+
+    "Mon": "Mon",
+    "Tue": "Tue",
+    "Wed": "Wed",
+    "Thu": "Thu",
+    "Fri": "Fri",
+    "Sat": "Sat",
+    "Sun": "Sun"
 }

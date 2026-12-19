@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Traits\WithExtensions;
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +31,7 @@ class SportsInstallationsSchedule extends Model
         int $records_in_page = 0,
         array $sort = [],
         array $filters = [],
-        array $with = ['sports_installation']
+        array $with = []
     ) {
 
         $oQuery = static::select('sports_installations_schedules.*')
@@ -116,121 +118,40 @@ class SportsInstallationsSchedule extends Model
         return $oQuery->with(['sports_installation'])->get()->keyBy('id');
     }
 
+    public function setFromHourAttribute(string|DateTimeInterface $value): void
+    {
+        $this->attributes['from_hour'] = Carbon::parse($value)->format('H:i:s');
+    }
+
+    public function setToHourAttribute(string|DateTimeInterface $value): void
+    {
+        $this->attributes['to_hour'] = Carbon::parse($value)->format('H:i:s');
+    }
+
     public function save($options = [], $do_log = true)
     {
-        // Check if another schedule intersect with this
-        $schedules = static::where('id', '<>', $this->id)
+        $days = array_filter(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], fn ($day) => $this->$day);
+
+        $overlaps = $days && static::query()
+            ->when($this->exists, fn ($query) => $query->whereKeyNot($this->getKey()))
             ->where('installations_id', $this->installations_id)
-            ->where(function ($query) {
-                $query->where(function ($query) {
-                    $query->whereBetween('from_date', [$this->from_date, $this->to_date])
-                        ->where(function ($query) {
-                            $query->whereBetween('from_hour', [$this->from_hour, $this->to_hour])
-                                ->orWhereBetween('to_hour', [$this->from_hour, $this->to_hour]);
-                        })
-                        ->where(function ($query) {
-                            $query->when($this->mon, function ($query) {
-                                $query->orWhere('mon', 1);
-                            })
-                                ->when($this->tue, function ($query) {
-                                    $query->orWhere('tue', 1);
-                                })
-                                ->when($this->wed, function ($query) {
-                                    $query->orWhere('wed', 1);
-                                })
-                                ->when($this->thu, function ($query) {
-                                    $query->orWhere('thu', 1);
-                                })
-                                ->when($this->fri, function ($query) {
-                                    $query->orWhere('fri', 1);
-                                })
-                                ->when($this->sat, function ($query) {
-                                    $query->orWhere('sat', 1);
-                                })
-                                ->when($this->sun, function ($query) {
-                                    $query->orWhere('sun', 1);
-                                });
-                        });
-                })
-                    ->orwhere(function ($query) {
-                        $query->whereBetween('to_date', [$this->from_date, $this->to_date])
-                            ->where(function ($query) {
-                                $query->whereBetween('from_hour', [$this->from_hour, $this->to_hour])
-                                    ->orWhereBetween('to_hour', [$this->from_hour, $this->to_hour]);
-                            })
-                            ->where(function ($query) {
-                                $query->when($this->mon, function ($query) {
-                                    $query->orWhere('mon', 1);
-                                })
-                                    ->when($this->tue, function ($query) {
-                                        $query->orWhere('tue', 1);
-                                    })
-                                    ->when($this->wed, function ($query) {
-                                        $query->orWhere('wed', 1);
-                                    })
-                                    ->when($this->thu, function ($query) {
-                                        $query->orWhere('thu', 1);
-                                    })
-                                    ->when($this->fri, function ($query) {
-                                        $query->orWhere('fri', 1);
-                                    })
-                                    ->when($this->sat, function ($query) {
-                                        $query->orWhere('sat', 1);
-                                    })
-                                    ->when($this->sun, function ($query) {
-                                        $query->orWhere('sun', 1);
-                                    });
-                            });
-                        // ->where(function ($query) {
-                        //     $query->where('mon', $this->mon)
-                        //         ->orWhere('tue', $this->tue)->orWhere('wed', $this->wed)->orWhere('thu', $this->thu)
-                        //         ->orWhere('fri', $this->fri)->orWhere('sat', $this->sat)->orWhere('sun', $this->sun);
-                        // });
-                    })
-                    ->orwhere(function ($query) {
-                        $query->whereRaw("'".$this->from_date->format('Y-m-d')."' between from_date and to_date")
-                            ->where(function ($query) {
-                                $query->whereBetween('from_hour', [$this->from_hour, $this->to_hour])
-                                    ->orWhereBetween('to_hour', [$this->from_hour, $this->to_hour]);
-                            })
-                            ->where(function ($query) {
-                                $query->when($this->mon, function ($query) {
-                                    $query->orWhere('mon', 1);
-                                })
-                                    ->when($this->tue, function ($query) {
-                                        $query->orWhere('tue', 1);
-                                    })
-                                    ->when($this->wed, function ($query) {
-                                        $query->orWhere('wed', 1);
-                                    })
-                                    ->when($this->thu, function ($query) {
-                                        $query->orWhere('thu', 1);
-                                    })
-                                    ->when($this->fri, function ($query) {
-                                        $query->orWhere('fri', 1);
-                                    })
-                                    ->when($this->sat, function ($query) {
-                                        $query->orWhere('sat', 1);
-                                    })
-                                    ->when($this->sun, function ($query) {
-                                        $query->orWhere('sun', 1);
-                                    });
-                            });
-                        // ->where(function ($query) {
-                        //     $query->where('mon', $this->mon)
-                        //         ->orWhere('tue', $this->tue)->orWhere('wed', $this->wed)->orWhere('thu', $this->thu)
-                        //         ->orWhere('fri', $this->fri)->orWhere('sat', $this->sat)->orWhere('sun', $this->sun);
-                        // });
-                    });
-            })->get();
+            ->where('from_date', '<=', $this->to_date)
+            ->where('to_date', '>=', $this->from_date)
+            ->whereTime('from_hour', '<=', $this->to_hour->format('H:i:s'))
+            ->whereTime('to_hour', '>=', $this->from_hour->format('H:i:s'))
+            ->where(function ($query) use ($days) {
+                foreach ($days as $day) {
+                    $query->orWhere($day, 1);
+                }
+            })->exists();
 
-        if (length($schedules) > 0) {
+        if ($overlaps) {
             return false;
-        } else {
-            parent::save($options); // Calls Default Save
-
-            return true;
         }
+
+        parent::save($options, $do_log);
+
+        return true;
     }
 
     public function sports_installation()
