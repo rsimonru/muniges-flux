@@ -112,6 +112,85 @@ class ReservationsCalendarPageTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_delete_reservation_removes_only_the_selected_reservation(): void
+    {
+        $this->installation(1, 1, 'Pabellón');
+        $this->prepareReservationPersistence();
+        $this->relatedReservation(1, 1, 'Reserva original', 0);
+        $this->relatedReservation(2, 1, 'Reserva repetida', 1);
+        $this->relatedReservation(3, 1, 'Reserva independiente', 0);
+
+        Livewire::test('pages::sports.reservations.index')
+            ->call('showReservation', ['id' => 1])
+            ->assertSet('showDetailModal', true)
+            ->call('confirmDelete')
+            ->assertSet('showDetailModal', false)
+            ->assertSet('showDeleteModal', true)
+            ->assertSet('deleteRelated', false)
+            ->call('doDelete')
+            ->assertSet('showDeleteModal', false)
+            ->assertSet('detailReservationId', null);
+
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 1]);
+        $this->assertDatabaseHas('sports_installations_reservations', ['id' => 2]);
+        $this->assertDatabaseHas('sports_installations_reservations', ['id' => 3]);
+    }
+
+    public function test_delete_reservation_with_related_check_removes_linked_reservations(): void
+    {
+        $this->installation(1, 1, 'Pabellón');
+        $this->prepareReservationPersistence();
+        $this->relatedReservation(1, 1, 'Reserva original', 0);
+        $this->relatedReservation(2, 1, 'Reserva repetida', 1);
+        $this->relatedReservation(3, 1, 'Otra reserva repetida', 1);
+        $this->relatedReservation(4, 1, 'Reserva independiente', 0);
+
+        Livewire::test('pages::sports.reservations.index')
+            ->call('showReservation', ['id' => 1])
+            ->call('confirmDelete')
+            ->assertSee(__('sports.delete_related'))
+            ->set('deleteRelated', true)
+            ->call('doDelete');
+
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 1]);
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 2]);
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 3]);
+        $this->assertDatabaseHas('sports_installations_reservations', ['id' => 4]);
+    }
+
+    public function test_delete_repeat_reservation_with_related_check_removes_its_siblings(): void
+    {
+        $this->installation(1, 1, 'Pabellón');
+        $this->prepareReservationPersistence();
+        $this->relatedReservation(1, 1, 'Reserva original', 0);
+        $this->relatedReservation(2, 1, 'Reserva repetida', 1);
+        $this->relatedReservation(3, 1, 'Otra reserva repetida', 1);
+        $this->relatedReservation(4, 1, 'Reserva independiente', 0);
+
+        Livewire::test('pages::sports.reservations.index')
+            ->call('showReservation', ['id' => 2])
+            ->call('confirmDelete')
+            ->set('deleteRelated', true)
+            ->call('doDelete');
+
+        $this->assertDatabaseHas('sports_installations_reservations', ['id' => 1]);
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 2]);
+        $this->assertDatabaseMissing('sports_installations_reservations', ['id' => 3]);
+        $this->assertDatabaseHas('sports_installations_reservations', ['id' => 4]);
+    }
+
+    public function test_delete_modal_hides_related_check_when_there_are_no_linked_reservations(): void
+    {
+        $this->installation(1, 1, 'Pabellón');
+        $this->prepareReservationPersistence();
+        $this->relatedReservation(1, 1, 'Reserva solitaria', 0);
+
+        Livewire::test('pages::sports.reservations.index')
+            ->call('showReservation', ['id' => 1])
+            ->call('confirmDelete')
+            ->assertDontSee(__('sports.delete_related'));
+    }
+
     public function test_new_reservation_loads_and_preserves_time_selection_for_a_resource_group(): void
     {
         $this->prepareNewReservation();
@@ -360,6 +439,31 @@ class ReservationsCalendarPageTest extends TestCase
             'to_date' => now()->setTime(11, 0),
             'name' => $name,
             'states_id' => config('constants.states.'.$state),
+        ]);
+    }
+
+    private function relatedReservation(int $id, int $resourceId, string $name, int $originReservationsId): void
+    {
+        DB::table('sports_installations_reservations')->insert([
+            'id' => $id,
+            'resources_id' => $resourceId,
+            'from_date' => now()->setTime(10, 0),
+            'to_date' => now()->setTime(11, 0),
+            'name' => $name,
+            'vat' => '12345678Z',
+            'email' => 'maria@example.com',
+            'phone' => '612345678',
+            'states_id' => config('constants.states.pending'),
+            'origin' => 'web',
+            'origin_reservations_id' => $originReservationsId,
+            'rented' => false,
+            'tickets' => 0,
+            'tickets2' => 0,
+            'use_price2' => false,
+            'expiration_date' => now()->addDay(),
+            'billing_code' => '',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

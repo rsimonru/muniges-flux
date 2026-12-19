@@ -17,6 +17,8 @@ new class extends Component {
     public bool $showDetailModal = false;
     public bool $showNewReservationModal = false;
     public bool $showReservationsDetailModal = false;
+    public bool $showDeleteModal = false;
+    public bool $deleteRelated = false;
     public ?int $detailReservationId = null;
     public string $selectedDate = '';
     public ?Carbon $date = null;
@@ -108,6 +110,30 @@ new class extends Component {
         return $this->reservationsQuery()->find($this->detailReservationId);
     }
 
+    /**
+     * Reservations linked to the given one through origin_reservations_id
+     * (repeats generated from it or sharing its origin reservation).
+     */
+    private function relatedReservationsQuery(SportsInstallationsReservation $reservation)
+    {
+        return SportsInstallationsReservation::query()
+            ->where('id', '!=', $reservation->id)
+            ->where(function ($query) use ($reservation) {
+                $query->where('origin_reservations_id', $reservation->id);
+                if ($reservation->origin_reservations_id > 0) {
+                    $query->orWhere('origin_reservations_id', $reservation->origin_reservations_id);
+                }
+            });
+    }
+
+    #[Computed]
+    public function relatedReservationsCount(): int
+    {
+        $reservation = $this->detailReservation;
+
+        return $reservation ? $this->relatedReservationsQuery($reservation)->count() : 0;
+    }
+
     #[On('calendar-event-click')]
     public function showReservation(array $selectedEvent): void
     {
@@ -153,6 +179,42 @@ new class extends Component {
         $this->showDetailModal = false;
         $this->detailReservationId = null;
         $this->dispatch('updated-events', events: $this->events($this->date->format('Y-m-d')));
+    }
+
+    public function confirmDelete(): void
+    {
+        $this->deleteRelated = false;
+        $this->showDetailModal = false;
+        $this->showDeleteModal = true;
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->showDeleteModal = false;
+        $this->showDetailModal = true;
+    }
+
+    public function doDelete(): void
+    {
+        unset($this->detailReservation);
+
+        if ($reservation = $this->detailReservation) {
+            if ($this->deleteRelated) {
+                SportsInstallationsReservation::emtDelete(
+                    $this->relatedReservationsQuery($reservation)->pluck('id')->all()
+                );
+            }
+            $reservation->delete();
+
+            Flux::toast(variant: 'danger', text: __('sports.reservation_deleted'));
+            $this->dispatch('updated-events', events: $this->events($this->date->format('Y-m-d')));
+        }
+
+        $this->showDeleteModal = false;
+        $this->showDetailModal = false;
+        $this->detailReservationId = null;
+        $this->deleteRelated = false;
+        unset($this->detailReservation);
     }
 
     public function downloadPDF()
@@ -269,11 +331,28 @@ new class extends Component {
                         :key="'reservation-detail-'.$detailReservationId"
                     />
                     <div class="flex gap-2 mt-4">
+                        <flux:button size="sm" variant="danger" icon="trash" wire:click="confirmDelete">{{ __('generic.button_delete') }}</flux:button>
                         <flux:spacer />
                         <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail">{{ __('generic.button_send') }}</flux:button>
                         <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF">PDF</flux:button>
                     </div>
                 @endif
+            </flux:modal>
+            <flux:modal wire:model.self="showDeleteModal" class="md:w-96">
+                <div class="space-y-6">
+                    <div>
+                        <flux:heading size="lg">{{ __('sports.delete_reservation') }}</flux:heading>
+                        <flux:text class="mt-2">{{ __('generic.confirm_delete') }}</flux:text>
+                    </div>
+                    @if ($this->relatedReservationsCount > 0)
+                        <flux:checkbox wire:model="deleteRelated" :label="__('sports.delete_related')" />
+                    @endif
+                    <div class="flex gap-2">
+                        <flux:spacer />
+                        <flux:button variant="ghost" wire:click="cancelDelete">{{ __('generic.button_cancel') }}</flux:button>
+                        <flux:button variant="danger" wire:click="doDelete">{{ __('generic.button_delete') }}</flux:button>
+                    </div>
+                </div>
             </flux:modal>
             <flux:modal wire:model.self="showReservationsDetailModal" class="md:w-lg">
                 @if ($this->date)

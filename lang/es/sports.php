@@ -110,6 +110,7 @@ return [
     'repeat_reservation' => 'Repetir reserva',
     'delete_reservation' => 'Eliminar reserva',
     'delete_related' => 'Eliminar reservas asociadas',
+    'reservation_deleted' => 'Reserva eliminada',
     'new_reservation' => 'Nueva reserva',
     'reservation_date' => 'Fecha de reserva',
     'option' => 'Opción',
