@@ -18,6 +18,7 @@ new class extends Component {
     public bool $showNewReservationModal = false;
     public bool $showReservationsDetailModal = false;
     public bool $showDeleteModal = false;
+    public bool $showRepeatModal = false;
     public bool $deleteRelated = false;
     public ?int $detailReservationId = null;
     public string $selectedDate = '';
@@ -118,6 +119,7 @@ new class extends Component {
     {
         return SportsInstallationsReservation::query()
             ->where('id', '!=', $reservation->id)
+            ->where('from_date', '>', $reservation->from_date)
             ->where(function ($query) use ($reservation) {
                 $query->where('origin_reservations_id', $reservation->id);
                 if ($reservation->origin_reservations_id > 0) {
@@ -186,6 +188,33 @@ new class extends Component {
         $this->deleteRelated = false;
         $this->showDetailModal = false;
         $this->showDeleteModal = true;
+    }
+
+    public function confirmRepeat(): void
+    {
+        $this->showDetailModal = false;
+        $this->showRepeatModal = true;
+    }
+
+    #[On('close-repeat-modal')]
+    public function closeRepeatModal(): void
+    {
+        $this->showRepeatModal = false;
+        $this->showDetailModal = true;
+    }
+
+    #[On('reservation-repeated')]
+    public function onReservationRepeated(): void
+    {
+        $this->showRepeatModal = false;
+        $this->dispatch('updated-events', events: $this->events($this->date->format('Y-m-d')));
+    }
+
+    #[On('reservation-updated')]
+    public function onReservationUpdated(): void
+    {
+        unset($this->detailReservation);
+        $this->dispatch('updated-events', events: $this->events($this->date->format('Y-m-d')));
     }
 
     public function cancelDelete(): void
@@ -331,7 +360,10 @@ new class extends Component {
                         :key="'reservation-detail-'.$detailReservationId"
                     />
                     <div class="flex gap-2 mt-4">
-                        <flux:button size="sm" variant="danger" icon="trash" wire:click="confirmDelete">{{ __('generic.button_delete') }}</flux:button>
+                        <flux:button size="sm" variant="danger" icon="trash" wire:click="confirmDelete"><span class="hidden md:inline">{{ __('generic.button_delete') }}</span></flux:button>
+                        @if ($this->detailReservation->origin == 'intranet' && !in_array($this->detailReservation->states_id, [config('constants.states.cancelled'), config('constants.states.rented')]))
+                        <flux:button size="sm" variant="primary" icon="arrow-path" wire:click="confirmRepeat"><span class="hidden md:inline">{{ __('sports.button_repeat') }}</span></flux:button>
+                        @endif
                         <flux:spacer />
                         <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail">{{ __('generic.button_send') }}</flux:button>
                         <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF">PDF</flux:button>
@@ -353,6 +385,15 @@ new class extends Component {
                         <flux:button variant="danger" wire:click="doDelete">{{ __('generic.button_delete') }}</flux:button>
                     </div>
                 </div>
+            </flux:modal>
+            <flux:modal wire:model.self="showRepeatModal" class="md:w-lg">
+                @if ($this->detailReservation)
+                    <livewire:pages::sports.reservations.reservation-repeat
+                        :installation-id="$installationId"
+                        :reservation-id="$detailReservationId"
+                        :key="'reservation-repeat-'.$detailReservationId"
+                    />
+                @endif
             </flux:modal>
             <flux:modal wire:model.self="showReservationsDetailModal" class="md:w-lg">
                 @if ($this->date)
