@@ -44,6 +44,15 @@ new class extends Component {
         ];
     }
 
+    public function stateColors(int $stateId): string
+    {
+        return match ($stateId) {
+            (int) config('constants.states.pending') => 'amber',
+            (int) config('constants.states.rented') => 'green',
+            default => 'blue',
+        };
+    }
+
     public function saveToTime(): void
     {
         $reservation = $this->reservation();
@@ -84,10 +93,9 @@ new class extends Component {
         <dt class="font-medium text-zinc-500">{{ __('generic.to') }}</dt>
         <dd class="col-span-2">
             @if ($reservation->states_id == config('constants.states.reserved'))
-                <div class="flex flex-wrap items-center gap-2">
-                    <flux:input :value="$reservation->to_date->format('d/m/Y')" readonly size="sm" class="w-28" />
-                    <flux:input wire:model="to_time" type="time" size="sm" class="w-24" />
-                    <flux:button size="sm" variant="primary" icon="check" wire:click="saveToTime" :tooltip="__('generic.button_save')" />
+                <div class="flex items-center gap-2">
+                    <flux:input wire:model="to_time" type="time" size="sm" class="min-w-0 flex-1" />
+                    <flux:button size="sm" variant="primary" icon="save" wire:click="saveToTime" :tooltip="__('generic.button_save')" class="shrink-0" />
                 </div>
                 @error('to_time')
                     <flux:text color="red" class="mt-1 text-xs">{{ $message }}</flux:text>
@@ -97,7 +105,7 @@ new class extends Component {
             @endif
         </dd>
         <dt class="font-medium text-zinc-500">{{ trans_choice('generic.states', 1) }}</dt>
-        <dd class="col-span-2"><flux:badge :color="$reservation->state?->color" label="{{ $reservation->state?->description }}" /></dd>
+        <dd class="col-span-2"><flux:badge :color="$this->stateColors((int) $reservation->states_id)" label="{{ $reservation->state?->description }}" /></dd>
         <dt class="font-medium text-zinc-500">{{ __('generic.email') }}</dt>
         <dd class="col-span-2">{{ $reservation->email }}</dd>
         <dt class="font-medium text-zinc-500">{{ __('generic.phone') }}</dt>
