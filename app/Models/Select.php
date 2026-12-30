@@ -54,6 +54,11 @@ class Select extends Model
                     ['value' => 'fuchsia', 'option' => 'fuchsia'], ['value' => 'pink', 'option' => 'pink'], ['value' => 'rose', 'option' => 'rose'],
                 ];
                 break;
+            case 'cementery_services_types':
+                $oSelect = CementeryServicesType::select('id as value', 'description->'.app()->getLocale().' as option')
+                    ->orderBy('description->'.app()->getLocale(), 'asc')
+                    ->get()->toArray();
+                break;
             case 'contacts_groups':
                 $oSelect = ContactsGroup::select('id as value', 'description->'.app()->getLocale().' as option')
                     ->where('townhalls_id', session('townhall_id'))

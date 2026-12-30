@@ -15,6 +15,8 @@ return [
     'created_by' => 'Created by',
 
     'deaths' => 'Death|Deaths',
+    'no_deaths' => 'There are no deaths to show',
+    'death_deleted' => 'Death deleted',
     'cementery' => 'Cementery',
     'mortuary' => 'Mortuary',
     'types' => 'Type|Types',
@@ -47,5 +49,5 @@ return [
     'mortuary_receives_destination' => 'Mortuary receives destination',
 
     'delete_death' => 'Delete death',
-    'delete_event_warning' => 'Death will be deleted. Continue?',
+    'delete_death_warning' => 'Death will be deleted. Continue?',
 ];

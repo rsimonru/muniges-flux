@@ -76,6 +76,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('sports/reservation-new/{installation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.new');
     Route::livewire('sports/reservation/{reservation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.id');
 
+    // Services - Cementery deaths
+    Route::livewire('cementery/deaths', 'pages::services.deaths.index')->name('cementery.deaths.index');
+    Route::livewire('cementery/death', 'pages::services.deaths.death')->name('cementery.death.create');
+    Route::livewire('cementery/deaths/{id}/edit', 'pages::services.deaths.death')->name('cementery.deaths.edit');
+
     // QR scanner
     Route::livewire('sports/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('sports.ticket-chop-select');
     Route::livewire('sports/ticket-chop/{type}/{id}', 'pages::qr-scanner.scanner')->name('sports.ticket-chop.scan');

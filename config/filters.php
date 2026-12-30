@@ -182,4 +182,19 @@ return [
             'search' => ['text', null, 'Filtro rápido'],
         ],
     ],
+    'services-deaths' => [
+        [
+            'sort' => 'cementery_deaths.created_at',
+            'order' => 'desc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+            'types_id' => '',
+            'date' => [],
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+            'types_id' => ['array', 'Select:cementery_services_types', 'Tipo'],
+            'date' => ['date', null, 'Fecha'],
+        ],
+    ],
 ];

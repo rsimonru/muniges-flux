@@ -15,6 +15,8 @@ return [
     'created_by' => 'Creada por',
 
     'deaths' => 'Defunción|Defunciones',
+    'no_deaths' => 'No hay defunciones para mostrar',
+    'death_deleted' => 'Defunción eliminada',
     'cementery' => 'Cementerio',
     'mortuary' => 'Mortuorio',
     'types' => 'Tipo|Tipos',
