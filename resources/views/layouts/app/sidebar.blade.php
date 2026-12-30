@@ -67,8 +67,15 @@
             @endforeach
             </flux:navlist>
 
-
+            @if (session('user_level_id') > 1)
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+            @else
+                <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
+                    <flux:radio value="light" icon="sun"></flux:radio>
+                    <flux:radio value="dark" icon="moon"></flux:radio>
+                    <flux:radio value="system" icon="computer-desktop"></flux:radio>
+                </flux:radio.group>
+            @endif
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
