@@ -398,14 +398,24 @@ class User extends Authenticatable
             ->where('schedules.townhalls_id', session('townhall_id'));
     }
 
+    // public function shows_permissions()
+    // {
+    //     return $this->belongsToMany(Show::class, ShowsUsersPermission::class, 'users_id', 'shows_id');
+    // }
     public function shows_permissions()
     {
-        return $this->belongsToMany(Show::class, ShowsUsersPermission::class, 'users_id', 'shows_id');
+        return $this->belongsToMany(Show::class, TicketsUsersPermission::class, 'users_id', 'model_id')
+            ->where('tickets_users_permissions.model', Show::class);
     }
 
+    // public function installations_permissions()
+    // {
+    //     return $this->belongsToMany(SportsInstallation::class, SportsInstallationsUsersPermission::class, 'users_id', 'installations_id');
+    // }
     public function installations_permissions()
     {
-        return $this->belongsToMany(SportsInstallation::class, SportsInstallationsUsersPermission::class, 'users_id', 'installations_id');
+        return $this->belongsToMany(SportsInstallation::class, TicketsUsersPermission::class, 'users_id', 'model_id')
+            ->where('tickets_users_permissions.model', SportsInstallation::class);
     }
 
     /**

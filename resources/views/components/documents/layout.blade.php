@@ -11,9 +11,8 @@
         && ! $modals->isEmpty()
         && str_contains($modals->toHtml(), 'data-modal="filter-records"');
 @endphp
-{{-- <div class="h-[calc(100vh-6rem)] md:h-[calc(100vh-3rem)] flex flex-col"> --}}
 <div class="flex-1 flex flex-col min-h-0">
-    <div class="relative mb-1 w-full">
+    <div class="mb-1 w-full md:relative sticky md:top-0 top-14 z-10 bg-white dark:bg-zinc-800">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-(--color-accent-content) pb-2 mb-1">
             <flux:breadcrumbs>
                 <flux:breadcrumbs.item href="{{ route('dashboard') }}" icon="home" />

@@ -36,7 +36,7 @@ new class extends Component
 
 }; ?>
 
-<section class="w-full h-full">
+<section class="flex flex-col w-full h-full">
     <x-document.layout :title="$pageTitle" :breadcrumbs="$breadcrumbs">
         <x-slot:buttons>
         </x-slot:buttons>
@@ -44,8 +44,8 @@ new class extends Component
             <div class="grid gap-4 grid-cols-2 md:grid-cols-4 w-full place-content-center ">
                 @forelse ($events as $event)
                     <div class="relative aspect-video rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 bg-accent-foreground">
-                        <h3 class="text-lg font-bold text-center">{{ $event->name }}</h3>
-                        <p class="text-center">{{ $event->inscription_from->format('d/m/Y') }} - {{ $event->inscription_to->format('d/m/Y') }}</p>
+                        <h3 class="md:text-lg font-bold text-center">{{ $event->name }}</h3>
+                        <p class="text-center text-xs ">{{ $event->inscription_from->format('d/m/Y') }} - {{ $event->inscription_to->format('d/m/Y') }}</p>
                         <a href="{{ route('sports.registrations.create', ['events_id' => $event->id]) }}" class="absolute inset-0"></a>
                     </div>
                 @empty

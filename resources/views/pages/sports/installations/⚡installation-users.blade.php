@@ -2,7 +2,7 @@
 
 use App\Models\Select;
 use App\Models\SportsInstallation;
-use App\Models\SportsInstallationsUsersPermission;
+use App\Models\TicketsUsersPermission;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +37,8 @@ new class extends Component {
     {
         $this->installation($this->installationId)->firstOrFail();
 
-        return SportsInstallationsUsersPermission::where('installations_id', $this->installationId);
+        return TicketsUsersPermission::where('model_id', $this->installationId)
+            ->where('model', SportsInstallation::class);
     }
 
     private function availableUsers(): array
@@ -68,8 +69,9 @@ new class extends Component {
             ], [], ['userIds' => trans_choice('generic.users', 2), 'userIds.*' => trans_choice('generic.users', 1)]);
 
             foreach ($this->userIds as $userId) {
-                $permission = new SportsInstallationsUsersPermission();
-                $permission->installations_id = $this->installationId;
+                $permission = new TicketsUsersPermission();
+                $permission->model_id = $this->installationId;
+                $permission->model = SportsInstallation::class;
                 $permission->users_id = $userId;
                 $permission->save();
             }
@@ -99,8 +101,8 @@ new class extends Component {
     {
         return [
             'permissions' => $this->permissions()
-                ->select('sports_installations_users_permissions.*', 'u.name as user_name')
-                ->join('users as u', 'u.id', '=', 'sports_installations_users_permissions.users_id')
+                ->select('tickets_users_permissions.*', 'u.name as user_name')
+                ->join('users as u', 'u.id', '=', 'tickets_users_permissions.users_id')
                 ->when($this->searchUser !== '', fn (Builder $query) => $query->where('u.name', 'like', '%'.$this->searchUser.'%'))
                 ->orderBy('u.name')
                 ->get(),

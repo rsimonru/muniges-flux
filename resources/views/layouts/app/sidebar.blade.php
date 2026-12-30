@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="flex flex-col h-dvh bg-zinc-50 dark:bg-zinc-900">
+    <body class="flex flex-col min-h-dvh bg-zinc-50 dark:bg-zinc-900">
         <flux:sidebar sticky collapsible="mobile" class="bg-zinc-50 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
@@ -13,7 +13,7 @@
             @php
                 $menus = session('menus');
             @endphp
-            <flux:navlist variant="outline" class="h-[calc(100vh-9rem)] overflow-y-auto overflow-x-hidden">
+            <flux:navlist variant="outline" class="flex-1 overflow-y-auto overflow-x-hidden">
             @foreach ($menus as $menu)
                 @php
                     $menu_desc = json_decode($menu['description'],true);
@@ -39,7 +39,9 @@
                             $group = $submenu['group'];
                             $opened_group = true;
                         @endphp
-                        <flux:navlist.item icon:trailing="bars-2"> {{ $group_description }}</flux:navlist.item>
+                        <flux:navlist.item icon:trailing="bars-2">
+                            {{ $group_description }}
+                        </flux:navlist.item>
                     @endif
 
                     @php
@@ -49,7 +51,7 @@
                         $icon = str_replace('heroicon-o-', '', $icon);
                         $fragments = explode('/', $submenu['route']);
                         array_shift($fragments);
-                        $subroute = $fragments[0].'.'.$fragments[1] . '.*';
+                        $subroute = $fragments[0].'.'.$fragments[1] . '*';
                     @endphp
                     <flux:navlist.item :icon="$icon" :href="$submenu['route']" :current="request()->routeIs($subroute) && !empty($subroute)" wire:navigate>
                         {{ $submenu_desc }}
@@ -65,15 +67,17 @@
             @endforeach
             </flux:navlist>
 
-            <flux:spacer />
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
+        <flux:header container class="lg:hidden sticky top-0 bg-zinc-50 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
+            <flux:spacer />
+
+            <img src="/storage/townhalls/{{ session('townhall_id') }}/logo_peq.png" class="mt-1" />
             <flux:spacer />
 
             <flux:dropdown position="top" align="end">
@@ -83,6 +87,7 @@
                 />
 
                 <flux:menu>
+                    @if (session('user_level_id') > 1)
                     <flux:menu.radio.group>
                         <div class="p-0 text-sm font-normal">
                             <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
@@ -100,13 +105,13 @@
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
-
+                    @endif
                     <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
                         <flux:radio value="light" icon="sun"></flux:radio>
                         <flux:radio value="dark" icon="moon"></flux:radio>
                         <flux:radio value="system" icon="computer-desktop"></flux:radio>
                     </flux:radio.group>
-
+                    @if (session('user_level_id') > 1)
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
@@ -129,6 +134,7 @@
                             {{ __('Log out') }}
                         </flux:menu.item>
                     </form>
+                    @endif
                 </flux:menu>
             </flux:dropdown>
         </flux:header>

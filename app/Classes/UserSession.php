@@ -45,10 +45,9 @@ class UserSession
         $utownhall = UsersTownHall::where('users_id', Auth::user()->id)
             ->where('townhalls_id', $townhall_id)
             ->get()->first();
-        // session(['user_level_id' => $utownhall->level_id ?? 1]);
-        session(['user_level_id' => $utownhall->roles_id ?? 1]);
+        session(['user_level_id' => $utownhall->level_id ?? 1]);
 
-        $menus = Menu::emtGetUser(Auth::user()->id, 0, $townhall->id ?? 0);
+        $menus = Menu::emtGetUser(Auth::user()->id, 0, $townhall_id ?? 0);
         session(['menus' => $menus]);
 
         if ($update_login) {

@@ -110,7 +110,7 @@ new class extends Component {
         </x-slot:buttons>
         <!-- Users Table (Flux component) -->
         <flux:checkbox.group>
-            <flux:table container:class="h-[calc(100vh-16rem)] md:h-[calc(100vh-12rem)]" :paginate="$users">
+            <flux:table container:class="flex-1" :paginate="$users">
                 <flux:table.columns sticky class="bg-blue-50 dark:bg-zinc-900 mx-2">
                     <flux:table.column align="center">
                         <flux:checkbox.all />

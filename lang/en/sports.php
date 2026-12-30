@@ -155,6 +155,8 @@ return [
     'registration_payment_mail_body' => 'The PDF file is attached with the payment letter of the registration made.',
     'reservation_mail_subject' => 'Proof of access to sports facilities',
     'reservation_mail_body' => 'The PDF file is attached with the proof of the installation reservation made.',
+    'reservation_payment_mail_subject' => 'Payment letter',
+    'reservation_payment_mail_body' => 'The PDF file is attached with the payment letter of the reservation made.',
     'icon' => 'Icon',
     'holidays-closing' => 'Holidays/closing',
     'edit_holiday' => 'Edit holiday/closing',

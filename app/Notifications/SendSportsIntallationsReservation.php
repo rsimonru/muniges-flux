@@ -17,7 +17,9 @@ class SendSportsIntallationsReservation extends Notification implements ShouldQu
     public SportsInstallationsReservation $reservation;
 
     public array $files;
+
     public TownHall $townhall;
+
     /**
      * Create a new notification instance.
      */
@@ -43,11 +45,11 @@ class SendSportsIntallationsReservation extends Notification implements ShouldQu
     {
         $message = (new MailMessage)
             ->from(config('mail.from.address'), config('mail.from.name'))
-            ->subject(__('sports.registration_payment_mail_subject'))
+            ->subject(__('sports.reservation_mail_subject'))
             ->view('mails.send_sports_installations_reservation', [
                 'townhall' => $this->townhall,
                 'user' => $notifiable ?? null,
-                'html_content' => __('sports.registration_payment_mail_body'),
+                'html_content' => __('sports.reservation_mail_body'),
             ]);
 
         foreach ($this->files as $file) {

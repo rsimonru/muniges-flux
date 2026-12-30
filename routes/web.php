@@ -1,22 +1,29 @@
 <?php
 
-use App\Http\Controllers\TestController;
+use App\Http\Controllers\PdfDownloadController;
+use App\Http\Controllers\QrScannerController;
 use App\Http\Controllers\RedsysController;
+use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\Route;
 
 // Route::view('/', 'welcome')->name('home');
 
-Route::get('/', function () {
-    return response()->redirectTo(route('login'));
-})->name('home');
+// Route::get('/', function () {
+//     // return response()->redirectTo(route('login'));
+// })->name('home');
 
 // Redsys webhook
 Route::post('/redsys-wh', [RedsysController::class, 'paymentWH'])->name('redsys.wh');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::middleware(['emt-signed'])->group(function () {
+        // PDF download
+        Route::get('/general/pdf-download/{model}/{model_id}', [PdfDownloadController::class, 'download'])->name('general.pdf-download');
+    });
     Route::get('/test', [TestController::class, 'test'])->name('test');
 
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
+    Route::livewire('/', 'pages::dashboard')->name('home');
 
     // Admin Users
     Route::livewire('admin/users', 'pages::admin.users.index')->name('admin.users.index');
@@ -56,15 +63,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('sports/registrations', 'pages::sports.registrations.index')->name('sports.registrations.index');
     Route::livewire('sports/registrations/{events_id}/create', 'pages::sports.registrations.registration')->name('sports.registrations.create');
     Route::livewire('sports/registrations/{id}/edit', 'pages::sports.registrations.registration')->name('sports.registrations.edit');
-    Route::livewire('sports/registrations/select-event', 'pages::sports.registrations.select-event')->name('sports.registrations.select-event');
+    Route::livewire('sports/registration/select-event', 'pages::sports.registrations.select-event')->name('sports.registration.select-event');
 
     Route::livewire('sports/registrations-payments', 'pages::sports.payments.index')->name('sports.registrations-payments.index');
 
-    // Sport events
+    // Sport installations
     Route::livewire('sports/installations', 'pages::sports.installations.index')->name('sports.installations.index');
     Route::livewire('sports/installations/create', 'pages::sports.installations.installation')->name('sports.installations.create');
     Route::livewire('sports/installations/{id}/edit', 'pages::sports.installations.installation')->name('sports.installations.edit');
     Route::livewire('sports/reservations', 'pages::sports.reservations.index')->name('sports.reservations.index');
+    Route::livewire('sports/reservation/select-installation', 'pages::sports.reservations.select-installation')->name('sports.reservation.select-installation');
+    Route::livewire('sports/reservation-new/{installation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.new');
+    Route::livewire('sports/reservation/{reservation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.id');
+
+    // QR scanner
+    Route::livewire('sports/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('sports.ticket-chop-select');
+    Route::livewire('sports/ticket-chop/{type}/{id}', 'pages::qr-scanner.scanner')->name('sports.ticket-chop.scan');
+    Route::livewire('tickets/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('tickets.ticket-chop-select');
+    Route::livewire('tickets/ticket-chop/{type}/{id}', 'pages::qr-scanner.scanner')->name('tickets.ticket-chop.scan');
+    Route::post('/general/ticket-chop-validate', [QrScannerController::class, 'validateQR'])->name('general.ticket-chop-validate');
 });
 
 require __DIR__.'/settings.php';

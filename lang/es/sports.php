@@ -155,6 +155,8 @@ return [
     'registration_payment_mail_body' => 'Se adjunta el fichero PDF con la carta de pago de la inscripción realizada.',
     'reservation_mail_subject' => 'Comprobante de acceso a instalación deportiva',
     'reservation_mail_body' => 'Se adjunta el fichero PDF con el comprobante de la reserva de instalación realizada.',
+    'reservation_payment_mail_subject' => 'Carta de pago',
+    'reservation_payment_mail_body' => 'Se adjunta el fichero PDF con la carta de pago de la reserva realizada.',
     'icon' => 'Icono',
     'holidays-closing' => 'Festivos/cierres',
     'edit_holiday' => 'Editar festivo/cierre',

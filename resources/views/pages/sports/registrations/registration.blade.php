@@ -304,7 +304,7 @@ new class extends Component {
     }
 }; ?>
 
-<section class="w-full">
+<section class="flex flex-col w-full h-full">
     <x-document.layout
         :title="$registrations_id ? __('generic.edit') : __('generic.new')"
         :breadcrumbs="[
@@ -314,18 +314,18 @@ new class extends Component {
         ]"
     >
         <x-slot:buttons>
+            <flux:button size="sm" variant="filled" :href="route('sports.registrations.index')" wire:navigate>{{ __('generic.button_cancel') }}</flux:button>
             @if ($registrations_id)
-                <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF">PDF</flux:button>
-                <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail">{{ __('generic.button_send') }}</flux:button>
+                <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF"><span class="hidden md:inline">PDF</span></flux:button>
+                <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail"><span class="hidden md:inline">{{ __('generic.button_send') }}</span></flux:button>
             @endif
             @if ($registrations_id && $registration->sports_events_registrations_payments()->doesntExist())
-                <flux:button size="sm" variant="danger" icon="trash" wire:click="$set('showDeleteModal', true)">{{ __('generic.button_delete') }}</flux:button>
+                <flux:button size="sm" variant="danger" icon="trash" wire:click="$set('showDeleteModal', true)"><span class="hidden md:inline">{{ __('generic.button_delete') }}</span></flux:button>
             @endif
-            <flux:button size="sm" variant="filled" :href="route('sports.registrations.index')" wire:navigate>{{ __('generic.button_cancel') }}</flux:button>
-            <flux:button size="sm" variant="primary" icon="save" wire:click="saveRegistration">{{ __('generic.button_save') }}</flux:button>
+            <flux:button size="sm" variant="primary" icon="save" wire:click="saveRegistration"><span class="hidden md:inline">{{ __('generic.button_save') }}</span></flux:button>
         </x-slot:buttons>
 
-        <div class="space-y-6">
+        <div class="space-y-6 flex flex-1 flex-col">
             <flux:heading size="lg" class="text-center">{{ $event->name }}</flux:heading>
             <div class="grid gap-4 md:grid-cols-12">
                 <flux:field class="md:col-span-3">

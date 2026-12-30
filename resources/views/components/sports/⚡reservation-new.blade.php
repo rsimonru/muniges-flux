@@ -1,6 +1,7 @@
 <?php
 
 use App\Classes\PdfDocument;
+use App\Classes\PdfFile;
 use App\Classes\Redsys;
 use App\Models\Select;
 use App\Models\SportsInstallationsReservation;
@@ -11,12 +12,14 @@ use App\Models\SportsInstallationsResource;
 use App\Models\SportsInstallationsResourcesGroup;
 use App\Models\SportsInstallationsSchedule;
 use App\Models\TownHall;
+use App\Notifications\SendSportsIntallationsReservation;
 use App\Rules\Words;
 use Carbon\Carbon;
 use Flux\Flux;
 use Livewire\Component;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Computed;
@@ -24,7 +27,8 @@ use Livewire\Attributes\Computed;
 new class extends Component
 {
     #[Locked]
-    public int $installation_id;
+    public ?int $installation_id = null;
+    public ?int $reservation_id = null;
 
     public ?SportsInstallationsReservation $reservation = null;
     public ?SportsInstallationsPass $pass = null;
@@ -35,17 +39,16 @@ new class extends Component
     public ?Carbon $date = null;
     public ?int $resource_group_id = null;
 
-    public ?Carbon $sunset;
+    public ?Carbon $sunset = null;
     public ?Carbon $from_hour = null;
     public ?Carbon $to_hour = null;
     public array$selected_slots = [];
     public array $time_slots = [];
-    public ?SportsInstallationsResourcesGroup $resource_group;
+    public ?SportsInstallationsResourcesGroup $resource_group = null;
     public Collection $group_resources;
     public Collection $groups;
     public Collection $schedules;
     public Collection $reservations;
-    // public ?string $button_payment;
     public ?string $active_tab;
 
     public bool $allow_reservation = false;
@@ -75,13 +78,17 @@ new class extends Component
         $sun_info = date_sun_info($this->date->format('U'), $this->townhall->lat, $this->townhall->lng);
         $this->sunset = Carbon::createFromTimestamp($sun_info['civil_twilight_end'])->startOfHour();
         $this->installation = SportsInstallation::emtGet($this->installation_id);
-        $this->loadData();
-    }
 
-    // public function selectDay(string $date): void
-    // {
-    //     $this->dispatch('calendar-day-click', date: $date);
-    // }
+        if (!empty($this->reservation_id)) {
+            $this->reservation = SportsInstallationsReservation::emtGet(
+                model_id: $this->reservation_id,
+                with: ['sports_installations_resource.sports_installations_resources_group.sports_installation'],
+            );
+            $this->resource_group_id = $this->reservation->sports_installations_resource->groups_id;
+        }
+        $this->loadData();
+
+    }
 
     #[Computed]
     public function installationResourcesGroups()
@@ -293,7 +300,7 @@ new class extends Component
             $reservation->use_price2 = 0;
         }
         if (session('url_type') == 'intranet') {
-            $reservation->states_id = config('constants.states.reserved');
+            $reservation->states_id = ($reservation->rented) ? config('constants.states.pending') : config('constants.states.reserved');
             if ($reservation->states_id == config('constants.states.pending') && $reservation->from_date > Carbon::now()->addHours(2)) {
                 $reservation->expiration_date = $reservation->from_date->clone()->subHour();
             } else {
@@ -303,29 +310,30 @@ new class extends Component
             $reservation->states_id = ($amount > 0) ? config('constants.states.pending') : config('constants.states.rented');
             $reservation->expiration_date = Carbon::now()->addMinutes(15);
         }
-        $reservations_id = $reservation->save([
+        $reservation_id = $reservation->save([
             'groups_id' => $this->resource_group->id,
             'amount' => $amount,
         ]);
-        if ($reservations_id > 0) {
+        if ($reservation_id > 0) {
             if ($amount == 0) {
                 $pdf = new PdfDocument();
-                $result = $pdf->generateSportsInstallationsReservation($reservations_id);
-                $tmp_path = tempnam(sys_get_temp_dir(), 'PDF');
-                file_put_contents($tmp_path, $result['content']);
-                $file = new UploadedFile($tmp_path, $result['filename']);
-                // Send the PDF as an attachment via Panel
-                // Notify to the user and installation notify_to if needed
-                unlink($tmp_path);
+                $data = $pdf->generateSportsInstallationsReservation($reservation_id);
+
+                Notification::route('mail', $reservation->email)
+                    ->notify(new SendSportsIntallationsReservation(
+                        reservation: $reservation,
+                        townhall: $this->townhall,
+                        files: [$data]
+                    ));
             }
             $this->reservation = $reservation;
             $this->dispatch('updated-date', date: $this->date->format('Y-m-d'));
         } else {
-            if ($reservations_id == -1) {
+            if ($reservation_id == -1) {
                 Flux::toast(variant: 'error', text: __('sports.no_resources'));
-            } else if($reservations_id == -2) {
+            } else if($reservation_id == -2) {
                 Flux::toast(variant: 'error', text: __('sports.max_capacity_reached'));
-            } else if($reservations_id == -3) {
+            } else if($reservation_id == -3) {
                 Flux::toast(variant: 'error', text: __('sports.max_tickets_reached'));
             }
         }
@@ -390,7 +398,7 @@ new class extends Component
                 $button_payment = Redsys::getForm($this->townhall,
                     $this->reservation->treasury_billing_code->code,
                     $this->reservation->treasury_billing_code->amount,
-                    emt_signedRoute('sports.reservations.id', ['reservations_id' => $this->reservation->id, 'token' => $this->reservation->token],),
+                    emt_signedRoute('sports.reservation.id', ['reservation_id' => $this->reservation->id, 'token' => $this->reservation->token],),
                     'SportsInstallationsReservation',
                     $this->reservation->id
                 );
@@ -457,14 +465,18 @@ new class extends Component
                 </div>
             @endif
             <div class="flex flex-row w-full mt-2 mb-1 justify-end">
-                @if($reservation->id>0 && session('url_type') != 'sac' && $reservation->treasury_billing_code && $reservation->treasury_billing_code->state->code == 'pending')
+                @if($reservation->id>0 && session('url_type') != 'intranet' && $reservation->treasury_billing_code && $reservation->treasury_billing_code->state->code == 'pending')
+                    <flux:button size="sm" variant="primary" icon="credit-card" class="cursor-pointer">
                     {!! $button_payment !!}
+                    </flux:button>
                 @endif
                 @if($reservation->states_id==config('constants.states.rented'))
                     @php
                         $target = (session('url_type') == 'app') ? "_self":"_blank"
                     @endphp
-                    <flux:button icon="pdf" target="{{ $target }}" href="{{ emt_signedRoute('general.pdf-download', ['model' => 'SportsInstallationsReservation', 'id' => $reservation->id]) }}">
+                    <flux:button size="sm" variant="primary" icon="file-pdf"
+                        target="{{ $target }}"
+                        href="{{ emt_signedRoute('general.pdf-download', ['model' => 'SportsInstallationsReservation', 'model_id' => $reservation->id]) }}">
                         {{ __('sports.button_voucher') }}
                     </flux:button>
                 @endif
@@ -475,10 +487,10 @@ new class extends Component
         @else
             @if($date >= \Carbon\Carbon::today() && length($groups)>0)
                 <div class="grid gap-3 md:grid-cols-6">
-                    <flux:date-picker wire:model="form_date" label="{{ __('sports.reservation_date') }}" :locale="app()->getLocale()" start-day="1" error="form_date" />
+                    <flux:date-picker wire:model.live="form_date" label="{{ __('sports.reservation_date') }}" :locale="app()->getLocale()" start-day="1" error="form_date" />
 
                     <div class="md:col-span-3">
-                        <flux:select wire:model.live="resource_group_id" variant="combobox"
+                        <flux:select wire:model.live="resource_group_id" variant="listbox"
                             :label="trans_choice('sports.resources', 1)" placeholder="{{ __('generic.choose') }}">
 
                             @foreach ($this->installationResourcesGroups as $group)
@@ -486,7 +498,6 @@ new class extends Component
                             @endforeach
                         </flux:select>
                     </div>
-
                     @if($allow_reservation)
                         <flux:radio.group wire:model="rent_type" variant="segmented" label="{{ __('sports.rent_type') }}">
                             <flux:radio value="rented" label="{{ __('sports.rent') }}" checked />
@@ -567,7 +578,7 @@ new class extends Component
                             </div>
                         @enderror
                     @endif
-                    <div class="flex flex-wrap w-full mt-1 justify-end">
+                    <div class="flex flex-wrap w-full mt-2 justify-end">
                         <flux:button wire:click="saveReservation">
                             <span class="ml-2">{{ __('sports.button_reserve') }}</span>
                         </flux:button>

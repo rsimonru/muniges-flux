@@ -1,10 +1,13 @@
 <?php
 
+use App\Classes\PdfDocument;
 use App\Classes\PdfFile;
 use App\Models\SportsInstallation;
 use App\Models\SportsInstallationsReservation;
+use App\Models\Template;
 use App\Models\TownHall;
 use App\Notifications\SendSportsIntallationsReservation;
+use App\Notifications\SendSportsIntallationsReservationsPayment;
 use Carbon\Carbon;
 use Flux\Flux;
 use Illuminate\Support\Facades\Notification;
@@ -169,7 +172,7 @@ new class extends Component {
         $this->selectedDate = $selectedDate;
 
         $date = Carbon::parse($selectedDate);
-        if ($date->isPast()) {
+        if ($date < Carbon::today()) {
             Flux::toast(variant: 'danger', text: __('sports.no_reservations_available'));
             return;
         }
@@ -246,24 +249,139 @@ new class extends Component {
         unset($this->detailReservation);
     }
 
+    public function generatePDF()
+    {
+        $townhall = TownHall::find(session('townhall_id'));
+
+        $date = $this->date;
+        $from_date = $date->clone()->subMonth()->startOfMonth();
+        $to_date = $date->clone()->addMonth()->endOfMonth();
+        $reservations = SportsInstallationsReservation::emtGet(
+            records_in_page: -1,
+            sort: ['from_date'=>'asc'],
+            filters: [
+                'date' => [$from_date, $to_date],
+                'townhalls_id' => $townhall->id,
+                'installations_id' => $this->installationId,
+                'states_ids' => [config('constants.states.pending'), config('constants.states.rented'), config('constants.states.reserved') ],
+            ]
+        );
+        $installation = SportsInstallation::emtGet($this->installationId);
+
+        $table_html='<table style="font-size: 11px;" width="100%">
+            <tr>
+                <th style="border: 1px solid black;">GRUPO</th>
+                <th style="border: 1px solid black;">FECHA/CONTACTO</th>
+                <th style="border: 1px solid black;">NOMBRE/COD. PAGO</th>
+                <th style="border: 1px solid black;">DNI-NIE</th>
+            </tr>
+            [FILAS_TABLA]
+        </table>';
+        $vcPatronFila='<tr>
+            <td>[GRUPO]</td>
+            <td>[FECHA]</td>
+            <td>[NOMBRE]</td>
+            <td style="text-align: center;">[DNI]</td>
+        </tr>';
+        $vcPatronFila2='<tr>
+            <td style="border-bottom: 1px solid black;">[PISTA_ENTRADA]</td>
+            <td style="border-bottom: 1px solid black;">[CONTACTO]</td>
+            <td style="border-bottom: 1px solid black;">[COD_PAGO]</td>
+            <td style="border-bottom: 1px solid black; text-align: center;">[INFO]</td>
+        </tr>';
+        $rows = '';
+        $groups['dates'] = [];
+        foreach ($reservations as $reservation) {
+            $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets"] =
+                isset($groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets"]) ?
+                    $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets"]+$reservation->tickets :
+                    $reservation->tickets;
+
+            $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets2"] =
+                isset($groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets2"]) ?
+                    $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["tickets2"]+$reservation->tickets2 :
+                    $reservation->tickets2;
+            $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["name"] = $reservation->sports_installations_resource->sports_installations_resources_group->name;
+            $groups["dates"][$reservation->from_date->format("d/m/Y")][$reservation->sports_installations_resource->groups_id]["slot"] = $reservation->sports_installations_resource->sports_installations_resources_group->slot;
+
+            $row=$vcPatronFila;
+            $row=str_replace("[GRUPO]", $reservation->sports_installations_resource->sports_installations_resources_group->name, $row);
+            $row=str_replace("[NOMBRE]", $reservation->name, $row);
+            $row=str_replace("[FECHA]", $reservation->from_date->format("d/m/Y H:i")." - ".$reservation->to_date->format("H:i"), $row);
+            $row=str_replace("[DNI]", ($reservation->vat), $row);
+            $rows = $rows.$row;
+            $row=$vcPatronFila2;
+            $row=str_replace("[PISTA_ENTRADA]",
+                ($reservation->sports_installations_resource->sports_installations_resources_group->slot<0) ?
+                    ($reservation->created_at->format("Y").'R'.sprintf("%05d",$reservation->id%100000)):
+                    ($reservation->sports_installations_resource->name),
+                $row);
+            $row=str_replace("[CONTACTO]", ($reservation->phone.'/'.$reservation->email), $row);
+            $row=str_replace("[COD_PAGO]", ($reservation->billing_code), $row);
+            $row=str_replace("[INFO]", ($reservation->sports_installations_resource->sports_installations_resources_group->slot<0)?($reservation->tickets.' + '.$reservation->tickets2):"", $row);
+            $rows = $rows.$row;
+        }
+
+        $vcTablaTotales='<table style="font-size: 11px;" width="100%">
+            <tr>
+                <th style="border: 1px solid black;">Fecha/Grupo</th>
+                <th style="border: 1px solid black;">Entradas/Reservas</th>
+                <th style="border: 1px solid black;">Reducidas</th>
+            </tr>
+            [FILAS_TABLA]
+        </table>';
+        $vcPatronFila='<tr>
+            <td style="border-bottom: 1px solid black;">[FECHA] -> [GRUPO]</td>
+            <td style="border-bottom: 1px solid black; text-align: center;">[ENTRADAS]</td>
+            <td style="border-bottom: 1px solid black; text-align: center;">[ENTRADASR]</td>
+        </tr>';
+        $rowsT = "";
+        foreach ($groups["dates"] as $date => $groupsD) {
+            foreach ($groupsD as $group) {
+                $row=$vcPatronFila;
+                $row=str_replace("[GRUPO]", $group["name"], $row);
+                $row=str_replace("[FECHA]", $date, $row);
+                $row=str_replace("[ENTRADAS]", (($group["slot"]<0)?"Entradas: ":"Reservas: ").$group["tickets"], $row);
+                $row=str_replace("[ENTRADASR]", (($group["slot"]<0)?$group["tickets2"]:""), $row);
+                $rowsT = $rowsT.$row;
+            }
+        }
+
+        $table_html=str_replace("[FILAS_TABLA]", $rows, $table_html);
+        $vcTablaTotales=str_replace("[FILAS_TABLA]", $rowsT, $vcTablaTotales);
+
+        $pdf = new PdfFile();
+        $pdf->documents = [
+            [
+                'reservations_table' => $table_html,
+                'totals_table' => $vcTablaTotales,
+            ],
+        ];
+        $pdf->data = [
+            'townhall' => $townhall,
+            'installation' => $installation,
+            'from_date' => $from_date,
+            'to_date' => $to_date,
+        ];
+        $content = $pdf->generateFromTemplate('pdfs.sport_installation_reservations');
+
+        return response()->streamDownload(
+            fn () => print($content),
+            'Informe-uso-instalación.pdf',
+            ['Content-Type' => 'application/pdf']
+        );
+    }
+
     public function downloadPDF()
     {
-        unset($this->detailReservation);
-
         if ($this->detailReservation) {
             $reservation = $this->detailReservation;
-            $townhall = TownHall::find(session('townhall_id'));
-
-            $pdf = new PdfFile();
-            $pdf->documents = $reservation;
-            $pdf->data = [
-                'townhall' => $townhall,
-            ];
-            $data = $pdf->generateFromTemplate('pdfs.sport_installation_reservation');
+            $pdf = new PdfDocument();
+            $data = $pdf->generateSportsInstallationsReservation($reservation->id);
 
             return response()->streamDownload(
-                fn () => print($data),
-                'Reserva-'.$reservation->id.'.pdf',
+                fn () => print($data['content']),
+                $data['filename'],
                 ['Content-Type' => 'application/pdf']
             );
         }
@@ -276,19 +394,25 @@ new class extends Component {
             $reservation = $this->detailReservation;
             $townhall = TownHall::find(session('townhall_id'));
 
-            $pdf = new PdfFile();
-            $pdf->documents = $reservation;
-            $pdf->data = [
-                'townhall' => $townhall,
-            ];
-            $data = $pdf->generateFromTemplate('pdfs.sport_installation_reservation');
+            $pdf = new PdfDocument();
+            $data = $pdf->generateSportsInstallationsReservation($reservation->id);
 
-            Notification::route('mail', $reservation->email)
-            ->notify(new SendSportsIntallationsReservation(
-                reservation: $reservation,
-                townhall: $townhall,
-                files: [$data]
-            ));
+            if ($reservation->states_id == config('constants.states.pending')) {
+                Notification::route('mail', $reservation->email)
+                    ->notify(new SendSportsIntallationsReservationsPayment(
+                        reservation: $reservation,
+                        townhall: $townhall,
+                        files: [$data['content']]
+                    ));
+            }
+            else {
+                Notification::route('mail', $reservation->email)
+                    ->notify(new SendSportsIntallationsReservation(
+                        reservation: $reservation,
+                        townhall: $townhall,
+                        files: [$data['content']]
+                    ));
+            }
 
             Flux::toast(variant: 'success', text: __('sports.registration_sent_successfully'));
         }
@@ -325,6 +449,9 @@ new class extends Component {
         ]"
     >
         <x-slot:buttons>
+            <flux:button size="sm" variant="primary" icon="file-pdf" class="cursor-pointer" wire:click="generatePDF">
+                PDF
+            </flux:button>
         </x-slot:buttons>
         @if ($this->installations->isEmpty())
             <div class="flex flex-col items-center gap-2 py-8">

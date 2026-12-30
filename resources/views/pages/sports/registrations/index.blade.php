@@ -241,7 +241,7 @@ new class extends Component {
 
 }; ?>
 
-<section class="w-full">
+<section class="flex flex-col w-full h-full">
     <x-documents.layout
         :title="trans_choice('sports.registrations', 2)"
         :search="'filter.search'"

@@ -184,24 +184,37 @@ new class extends Component
                     {{ $this->periodTitle() }}
                 </h2>
                 <div class="w-20">
-                    <flux:input size="sm" type="text" inputmode="numeric" maxlength="4" :aria-label="trans_choice('generic.years', 1)" wire:model.change.live="year" />
+                    <flux:input size="sm" type="text" inputmode="numeric" maxlength="4" :aria-label="trans_choice('generic.years', 1)" wire:model.change.live="year" input:class="text-center" />
                     <flux:error name="year" />
                 </div>
                 <flux:button size="sm" variant="ghost" icon="chevron-right" square aria-label="Next" wire:click="nextPeriod" />
             </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800 sm:flex">
-            @foreach (['day' => __('generic.day'), 'week' => __('generic.week'), 'month' => __('generic.month')] as $value => $label)
-                <flux:button
-                    size="sm"
-                    :variant="$view === $value ? 'primary' : 'ghost'"
-                    wire:click="setView('{{ $value }}')"
-                    class="justify-center"
-                >
-                    {{ __($label) }}
-                </flux:button>
-            @endforeach
+        <div class="flex items-center gap-2">
+            <flux:badge
+                as="button"
+                color="indigo"
+                wire:click="today"
+                title="{{ __('generic.today') }}"
+                aria-label="{{ __('generic.today') }}"
+                class="shrink-0 cursor-pointer"
+            >
+                {{ now()->day }}
+            </flux:badge>
+
+            <div class="grid grid-cols-3 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800 sm:flex">
+                @foreach (['day' => __('generic.day'), 'week' => __('generic.week'), 'month' => __('generic.month')] as $value => $label)
+                    <flux:button
+                        size="sm"
+                        :variant="$view === $value ? 'primary' : 'ghost'"
+                        wire:click="setView('{{ $value }}')"
+                        class="justify-center"
+                    >
+                        {{ __($label) }}
+                    </flux:button>
+                @endforeach
+            </div>
         </div>
     </div>
 

@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'subscribed' => Authenticate::class,
+            'auth' => Authenticate::class,
             'emt-public-signed' => EmtValidatePublicSignature::class,
             'emt-signed' => EmtValidateSignature::class,
         ]);

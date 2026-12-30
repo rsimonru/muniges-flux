@@ -14,6 +14,8 @@ class SportsInstallationsReservation extends Model
         'from_date' => 'datetime',
         'to_date' => 'datetime',
         'expiration_date' => 'datetime',
+        'used_at' => 'datetime',
+        'val_data' => 'json',
     ];
 
     /**

@@ -131,4 +131,12 @@ return [
     'data-deletion-info2' => 'Es necesario rellenar todos los campos, además de marcar la casilla de confirmación, para poder procesar su solicitud e identificar correctamente los datos a eliminar.',
     'data-deletion-confirm' => 'Confirmo la solicitud de eliminación de mis datos.',
     'data-deletion-success' => 'Su solicitud ha sido grabada. Sus datos serán eliminados.',
+
+    'accept' => 'Aceptar',
+    'scanner_start' => 'Iniciar',
+    'scanner_stop' => 'Detener',
+    'scanner_flashlight' => 'Linterna',
+    'scanner_qr_read' => 'Leído QR',
+    'scanner_error' => 'Error',
+    'scanner_no_camera' => 'No se ha detectado ninguna cámara en el dispositivo',
 ];

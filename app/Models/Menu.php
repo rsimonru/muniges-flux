@@ -66,29 +66,29 @@ class Menu extends Model
         // ->when(isset($filters['description']) && !empty($filters['description']), function($query) use ($filters) {
         //     $query->whereRaw('lower(menus.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
         // })
-        ->when(isset($filters['iUsers_id']) && $filters['iUsers_id'] > 0, function ($query) use ($filters) {
-            $user = User::find($filters['iUsers_id']);
+            ->when(isset($filters['iUsers_id']) && $filters['iUsers_id'] > 0, function ($query) use ($filters) {
+                $user = User::find($filters['iUsers_id']);
 
-            $menus_ids = $user->menus
-                ->when($filters['bFavorites'] == 1, function ($coll) {
-                    return $coll->where('pivot.favorite', 1);
-                })
-                ->when(isset($filters['level']) && $filters['level'] > 0, function ($coll) use ($filters) {
-                    return $coll->where('level', '<=', $filters['level']);
-                })
-                ->keyBy('model_id')->keys()->all();
+                $menus_ids = $user->permissions_menus
+                    ->when($filters['bFavorites'] == 1, function ($coll) {
+                        return $coll->where('pivot.favorite', 1);
+                    })
+                    ->when(isset($filters['level']) && $filters['level'] > 0, function ($coll) use ($filters) {
+                        return $coll->where('level', '<=', $filters['level']);
+                    })
+                    ->keyBy('model_id')->keys()->all();
 
-            $query->whereIn('menus.id', $menus_ids);
-            $query2 = Menu::select('menus.*')
-                ->whereIn('menus.id', function ($query) use ($menus_ids) {
-                    $query->select('menus.pmenus_id')
-                        ->from('menus')
-                        ->whereIn('menus.id', $menus_ids);
-                })
-                ->union($query);
+                $query->whereIn('menus.id', $menus_ids);
+                $query2 = Menu::select('menus.*')
+                    ->whereIn('menus.id', function ($query) use ($menus_ids) {
+                        $query->select('menus.pmenus_id')
+                            ->from('menus')
+                            ->whereIn('menus.id', $menus_ids);
+                    })
+                    ->union($query);
 
-            return $query2;
-        });
+                return $query2;
+            });
     }
 
     /**
@@ -152,10 +152,10 @@ class Menu extends Model
         $aMenusResult = [];
         foreach ($aMenus as $index => $menu) {
             $aMenusResult[$index] = $menu;
-            $aMenusResult[$index]['submenu'] = collect($menu['submenu'])->sortBy('order');
+            $aMenusResult[$index]['submenu'] = collect($menu['submenu'])->sortBy('order')->all();
         }
 
-        return collect($aMenusResult)->sortBy('order');
+        return collect($aMenusResult)->sortBy('order')->all();
     }
 
     public function submenus()
@@ -208,7 +208,8 @@ class Menu extends Model
         return $grouped;
     }
 
-    public function users() {
+    public function users()
+    {
         return $this->belongsToMany(User::class, ModelHasPermission::class, 'permission_id', 'model_id', 'id', 'id')
             // ->join('permissions', 'model_has_permissions.permission_id', 'permissions.id')
             // ->where('permissions.model', Menu::class)
@@ -217,12 +218,14 @@ class Menu extends Model
             // })
             ->where('model_has_permissions.model_type', User::class);
     }
+
     // public function users_favorites() {
     //     return $this->belongsToMany(User::class, ModelHasPermission::class, 'permission_id', 'model_id')
     //         ->join('permissions', 'model_has_permissions.model_id', 'permissions.id')
     //         ->where('model_has_permissions.model_type', User::class);
     // }
-    public function groups() {
+    public function groups()
+    {
         return $this->belongsToMany(Role::class, RoleHasPermission::class, 'role_id', 'permission_id')
             ->join('permissions', 'role_has_permissions.permission_id', 'permissions.id');
     }

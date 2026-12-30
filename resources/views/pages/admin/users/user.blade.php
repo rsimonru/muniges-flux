@@ -328,7 +328,7 @@ new class extends Component {
                         <flux:tab name="schedules-tab" icon="calendar">{{ trans_choice('generic.schedules', 2) }}<flux:badge>{{ count($user_schedules) }}</flux:badge></flux:tab>
                     </flux:tabs>
 
-                    <flux:tab.panel name="groups-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
+                    <flux:tab.panel name="groups-tab" class="pt-1! md:max-h-[calc(100vh-14rem)] md:overflow-y-auto">
                         <!-- Groups list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_groups">
                             @foreach ($groups as $group )
@@ -336,7 +336,7 @@ new class extends Component {
                             @endforeach
                         </flux:checkbox.group>
                     </flux:tab.panel>
-                    <flux:tab.panel name="menus-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
+                    <flux:tab.panel name="menus-tab" class="pt-1! md:max-h-[calc(100vh-14rem)] md:overflow-y-auto">
                         <!-- Menus list with vertical scroll -->
                         <div>
                             @foreach ($menus as $id => $menu)
@@ -371,7 +371,7 @@ new class extends Component {
                             @endforeach
                         </div>
                     </flux:tab.panel>
-                    <flux:tab.panel name="permissions-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
+                    <flux:tab.panel name="permissions-tab" class="pt-1! md:max-h-[calc(100vh-14rem)] md:overflow-y-auto">
                         <!-- Permissions list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_permissions">
                             @foreach ($permissions as $permission)
@@ -379,7 +379,7 @@ new class extends Component {
                             @endforeach
                         </flux:checkbox.group>
                     </flux:tab.panel>
-                    <flux:tab.panel name="schedules-tab" class="!pt-1 max-h-[calc(100vh-14rem)] overflow-y-auto">
+                    <flux:tab.panel name="schedules-tab" class="pt-1! md:max-h-[calc(100vh-14rem)] md:overflow-y-auto">
                         <!-- Schedules list with vertical scroll -->
                         <flux:checkbox.group wire:model="user_schedules">
                             @foreach ($schedules as $schedule)

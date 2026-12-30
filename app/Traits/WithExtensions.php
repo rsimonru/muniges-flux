@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait WithExtensions
 {
-    // public function getTokenAttribute() {
-    //     return emtSign::sign($this->id);
-    // }
+    public function getTokenAttribute()
+    {
+        return emtSign::sign($this->id);
+    }
 
     public function scopeWhereInto(Builder $query, $field, $value)
     {

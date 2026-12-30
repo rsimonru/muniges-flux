@@ -132,4 +132,12 @@ return [
     'data-deletion-info2' => 'It is necessary to fill out all the fields, in addition to checking the confirmation box, in order to process your request and correctly identify the data to be deleted.',
     'data-deletion-confirm' => 'I confirm the request to delete my data.',
     'data-deletion-success' => 'Your request has been recorded. Your data will be deleted.',
+
+    'accept' => 'Accept',
+    'scanner_start' => 'Start',
+    'scanner_stop' => 'Stop',
+    'scanner_flashlight' => 'Flashlight',
+    'scanner_qr_read' => 'QR read',
+    'scanner_error' => 'Error',
+    'scanner_no_camera' => 'No camera has been detected on this device',
 ];
