@@ -61,25 +61,30 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('sports/events/create', 'pages::sports.events.event')->name('sports.events.create');
     Route::livewire('sports/events/{id}/edit', 'pages::sports.events.event')->name('sports.events.edit');
     Route::livewire('sports/registrations', 'pages::sports.registrations.index')->name('sports.registrations.index');
-    Route::livewire('sports/registrations/{events_id}/create', 'pages::sports.registrations.registration')->name('sports.registrations.create');
+    Route::livewire('sports/registration-new/{events_id}', 'pages::sports.registrations.registration')->name('sports.registration-new');
     Route::livewire('sports/registrations/{id}/edit', 'pages::sports.registrations.registration')->name('sports.registrations.edit');
-    Route::livewire('sports/registration/select-event', 'pages::sports.registrations.select-event')->name('sports.registration.select-event');
+    Route::livewire('sports/registration-new', 'pages::sports.registrations.select-event')->name('sports.registration-new.select');
 
-    Route::livewire('sports/registrations-payments', 'pages::sports.payments.index')->name('sports.registrations-payments.index');
+    Route::livewire('sports/registration-payments', 'pages::sports.payments.index')->name('sports.registration-payments.index');
 
     // Sport installations
     Route::livewire('sports/installations', 'pages::sports.installations.index')->name('sports.installations.index');
     Route::livewire('sports/installations/create', 'pages::sports.installations.installation')->name('sports.installations.create');
     Route::livewire('sports/installations/{id}/edit', 'pages::sports.installations.installation')->name('sports.installations.edit');
     Route::livewire('sports/reservations', 'pages::sports.reservations.index')->name('sports.reservations.index');
-    Route::livewire('sports/reservation/select-installation', 'pages::sports.reservations.select-installation')->name('sports.reservation.select-installation');
-    Route::livewire('sports/reservation-new/{installation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.new');
-    Route::livewire('sports/reservation/{reservation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation.id');
+    Route::livewire('sports/reservation-new/select-installation', 'pages::sports.reservations.select-installation')->name('sports.reservation-new.select-installation');
+    Route::livewire('sports/reservation-new/{installation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation-new.create');
+    Route::livewire('sports/reservation-new/edit/{reservation_id}/{token}', 'pages::sports.reservations.new')->name('sports.reservation-new.edit');
 
     // Services - Cementery deaths
-    Route::livewire('cementery/deaths', 'pages::services.deaths.index')->name('cementery.deaths.index');
-    Route::livewire('cementery/death', 'pages::services.deaths.death')->name('cementery.death.create');
-    Route::livewire('cementery/deaths/{id}/edit', 'pages::services.deaths.death')->name('cementery.deaths.edit');
+    Route::livewire('services/deaths', 'pages::services.deaths.index')->name('services.deaths.index');
+    Route::livewire('services/death-new', 'pages::services.deaths.death')->name('services.death-new');
+    Route::livewire('services/deaths/{id}/edit', 'pages::services.deaths.death')->name('services.deaths.edit');
+
+    // Services - Events (incidents)
+    Route::livewire('services/events', 'pages::services.events.index')->name('services.events.index');
+    Route::livewire('services/event-new', 'pages::services.events.event')->name('services.event-new');
+    Route::livewire('services/events/{id}/edit', 'pages::services.events.event')->name('services.events.edit');
 
     // QR scanner
     Route::livewire('sports/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('sports.ticket-chop-select');

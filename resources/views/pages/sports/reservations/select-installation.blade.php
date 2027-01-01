@@ -44,7 +44,7 @@ new class extends Component
         <div class="flex h-full min-h-0 flex-col gap-6 overflow-y-auto lg:flex-row">
             <div class="grid gap-4 grid-cols-2 md:grid-cols-4 w-full md:place-content-start place-content-center md:auto-rows-auto auto-rows-fr">
                 @forelse ($installations as $installation)
-                    <a href="{{ route('sports.reservation.new', ['installation_id' => $installation->id, 'token' => $installation->token]) }}"
+                    <a href="{{ route('sports.reservation-new.create', ['installation_id' => $installation->id, 'token' => $installation->token]) }}"
                         class="relative flex flex-col rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 bg-accent-foreground">
                         <flux:heading class="text-center" size="lg">{{ $installation->name }}</flux:heading>
                         <div class="flex flex-1 items-center justify-center my-2">

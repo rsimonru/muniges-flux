@@ -197,4 +197,23 @@ return [
             'date' => ['date', null, 'Fecha'],
         ],
     ],
+    'services-events' => [
+        [
+            'sort' => 'services_events.created_at',
+            'order' => 'desc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+            'categories_id' => '',
+            'states_ids' => '',
+            'assigned_users' => '',
+            'date' => [],
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+            'categories_id' => ['array', 'Select:services_categories', 'Categoría'],
+            'states_ids' => ['array', 'Select:states', 'Estados'],
+            'assigned_users' => ['array', 'Select:services_events_assigned_users', 'Asignado a'],
+            'date' => ['date', null, 'Fecha'],
+        ],
+    ],
 ];

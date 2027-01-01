@@ -84,14 +84,23 @@
 
             <flux:spacer />
 
-            <img src="/storage/townhalls/{{ session('townhall_id') }}/logo_peq.png" class="mt-1" />
+            <flux:button variant="ghost" size="sm" href="/">
+                <img src="/storage/townhalls/{{ session('townhall_id') }}/logo_peq.png" />
+            </flux:button>
+
             <flux:spacer />
 
             <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
+                @if(session('user_level_id') > 1)
+                    <flux:profile
+                        :initials="auth()->user()->initials()"
+                        icon-trailing="chevron-down"
+                    />
+                @else
+                    <flux:button size="sm">
+                        <flux:icon name="sun" />
+                    </flux:button>
+                @endif
 
                 <flux:menu>
                     @if (session('user_level_id') > 1)

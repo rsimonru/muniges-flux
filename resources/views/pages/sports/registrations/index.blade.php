@@ -266,7 +266,7 @@ new class extends Component {
             <flux:button type="button" size="sm" variant="primary" color="green" icon="file-excel" class="cursor-pointer" wire:click="downloadExcel">
                 <span class="hidden md:inline">Excel</span>
             </flux:button>
-            <flux:button type="button" size="sm" variant="primary" color="blue" icon="file-plus" href="{{ route('sports.registrations.create', ['events_id' => $event_id]) }}">
+            <flux:button type="button" size="sm" variant="primary" color="blue" icon="file-plus" href="{{ route('sports.registration-new', ['events_id' => $event_id]) }}">
                 {{ __('generic.button_new') }}
             </flux:button>
         </x-slot:buttons>

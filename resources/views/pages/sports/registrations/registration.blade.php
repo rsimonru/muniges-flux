@@ -15,6 +15,7 @@ use App\Notifications\SendSportsEventsRegistration;
 use Carbon\Carbon;
 use Flux\Flux;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
@@ -140,7 +141,11 @@ new class extends Component {
 
     public function saveRegistration(): void
     {
-        $this->validate();
+        $validator = Validator::make($this->all(), $this->rules());
+        if ($validator->fails()) {
+            Flux::toast(variant: 'danger', text: __('generic.form_with_errors'));
+            $validator->validate();
+        }
 
         if ($this->activities_ids === []) {
             $this->addError('activities_ids', __('generic.no_option_selected'));
@@ -309,12 +314,14 @@ new class extends Component {
         :title="$registrations_id ? __('generic.edit') : __('generic.new')"
         :breadcrumbs="[
             ['label' => trans_choice('sports.sports', 2), 'url' => null],
-            ['label' => trans_choice('sports.registrations', 2), 'url' => route('sports.registrations.index')],
+            ['label' => trans_choice('sports.registrations', 2), 'url' => session('url_type') == 'intranet' ? route('sports.registrations.index') : null],
             ['label' => $registrations_id ? $registration->id : __('generic.new'), 'url' => null],
         ]"
     >
         <x-slot:buttons>
+            @if(session('url_type') == 'intranet')
             <flux:button size="sm" variant="filled" :href="route('sports.registrations.index')" wire:navigate>{{ __('generic.button_cancel') }}</flux:button>
+            @endif
             @if ($registrations_id)
                 <flux:button size="sm" variant="primary" icon="file-pdf" wire:click="downloadPDF"><span class="hidden md:inline">PDF</span></flux:button>
                 <flux:button size="sm" variant="primary" icon="envelope" wire:click="sendEmail"><span class="hidden md:inline">{{ __('generic.button_send') }}</span></flux:button>
@@ -322,7 +329,7 @@ new class extends Component {
             @if ($registrations_id && $registration->sports_events_registrations_payments()->doesntExist())
                 <flux:button size="sm" variant="danger" icon="trash" wire:click="$set('showDeleteModal', true)"><span class="hidden md:inline">{{ __('generic.button_delete') }}</span></flux:button>
             @endif
-            <flux:button size="sm" variant="primary" icon="save" wire:click="saveRegistration"><span class="hidden md:inline">{{ __('generic.button_save') }}</span></flux:button>
+            <flux:button size="sm" variant="primary" color="blue" icon="save" wire:click="saveRegistration"><span class="hidden md:inline">{{ __('generic.button_save') }}</span></flux:button>
         </x-slot:buttons>
 
         <div class="space-y-6 flex flex-1 flex-col">

@@ -120,6 +120,7 @@ return [
     'qr_not_valid' => 'Wrong QR',
     'qr_valid' => 'Ticket OK',
     'data_saved_successfully' => 'Data saved successfully',
+    'data_deleted_successfully' => 'Data deleted successfully',
 
     'true' => 'Yes',
     'false' => 'No',

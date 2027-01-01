@@ -186,7 +186,7 @@ new class extends Component {
             'pageTitle' => $this->death_id ? ($this->death?->deceased_name ?? __('generic.new')) : __('generic.new'),
             'breadcrumbs' => [
                 ['label' => trans_choice('services.services', 2), 'url' => null],
-                ['label' => trans_choice('services.deaths', 2), 'url' => route('cementery.deaths.index')],
+                ['label' => trans_choice('services.deaths', 2), 'url' => route('services.deaths.index')],
                 ['label' => $this->death_id ? ($this->death?->deceased_name ?? $this->death_id) : __('generic.new'), 'url' => null],
             ],
             'types' => Select::emtGet('cementery_services_types'),
@@ -257,7 +257,7 @@ new class extends Component {
         Flux::toast(variant: 'success', text: __('generic.data_saved_successfully'));
 
         if (! $this->isEditing) {
-            $this->redirect(route('cementery.deaths.edit', $this->death->id), navigate: true);
+            $this->redirect(route('services.deaths.edit', $this->death->id), navigate: true);
         } else {
             $this->dispatch('$refresh');
         }
@@ -267,14 +267,14 @@ new class extends Component {
     {
         $this->death?->delete();
         Flux::toast(variant: 'danger', text: __('services.death_deleted'));
-        $this->redirect(route('cementery.deaths.index'), navigate: true);
+        $this->redirect(route('services.deaths.index'), navigate: true);
     }
 }; ?>
 
 <section class="flex flex-col w-full h-full">
     <x-document.layout :title="$pageTitle" :breadcrumbs="$breadcrumbs">
         <x-slot:buttons>
-            <flux:button size="sm" variant="filled" :href="route('cementery.deaths.index')" wire:navigate>
+            <flux:button size="sm" variant="filled" :href="route('services.deaths.index')" wire:navigate>
                 {{ __('generic.button_cancel') }}
             </flux:button>
             @if ($death_id)

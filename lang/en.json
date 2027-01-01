@@ -36,5 +36,8 @@
     "Thu": "Thu",
     "Fri": "Fri",
     "Sat": "Sat",
-    "Sun": "Sun"
+    "Sun": "Sun",
+
+    "Choose file": "Choose file",
+    "No file chosen": "No file chosen"
 }

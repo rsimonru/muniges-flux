@@ -119,6 +119,7 @@ return [
     'qr_not_valid' => 'QR no válido',
     'qr_valid' => 'Entrada correcta',
     'data_saved_successfully' => 'Datos guardados correctamente',
+    'data_deleted_successfully' => 'Datos eliminados correctamente',
 
     'true' => 'Si',
     'false' => 'No',

@@ -398,7 +398,7 @@ new class extends Component
                 $button_payment = Redsys::getForm($this->townhall,
                     $this->reservation->treasury_billing_code->code,
                     $this->reservation->treasury_billing_code->amount,
-                    emt_signedRoute('sports.reservation.id', ['reservation_id' => $this->reservation->id, 'token' => $this->reservation->token],),
+                    emt_signedRoute('sports.reservation-new.edit', ['reservation_id' => $this->reservation->id, 'token' => $this->reservation->token],),
                     'SportsInstallationsReservation',
                     $this->reservation->id
                 );
@@ -599,29 +599,6 @@ new class extends Component
     </div>
 </div>
 
-<script>
-    const storageKey = 'sports-reservation-contact';
-
-    try {
-        const contact = JSON.parse(localStorage.getItem(storageKey));
-
-        if (contact && typeof contact === 'object') {
-            for (const field of ['name', 'email', 'vat', 'phone']) {
-                if (typeof contact[field] === 'string' && ! $wire[field]) {
-                    $wire[field] = contact[field];
-                }
-            }
-        }
-    } catch (error) {
-        console.error('Unable to restore reservation contact details from local storage.', error);
-    }
-
-    $wire.$on('reservation-contact-validated', ({ contact }) => {
-        console.log('Reservation contact validated:', contact);
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(contact));
-        } catch (error) {
-            console.error('Unable to save reservation contact details to local storage.', error);
-        }
-    });
-</script>
+<x-contact-storage storage-key="sports-reservation-contact"
+    event="reservation-contact-validated"
+    payload-key="contact" />

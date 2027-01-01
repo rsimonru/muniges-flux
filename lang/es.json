@@ -36,5 +36,8 @@
     "Thu": "Jue",
     "Fri": "Vie",
     "Sat": "Sáb",
-    "Sun": "Dom"
+    "Sun": "Dom",
+
+    "Choose file": "Elegir archivo",
+    "No file chosen": "Ningún archivo seleccionado"
 }

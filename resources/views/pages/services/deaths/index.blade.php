@@ -112,7 +112,7 @@ new class extends Component {
             <flux:button type="button" size="sm" variant="primary" color="green" icon="file-excel" class="cursor-pointer" wire:click="downloadExcel">
                 <span class="hidden md:inline">Excel</span>
             </flux:button>
-            <flux:button type="button" size="sm" variant="primary" color="blue" icon="plus" href="{{ route('cementery.death.create') }}">
+            <flux:button type="button" size="sm" variant="primary" color="blue" icon="plus" href="{{ route('services.death-new') }}">
                 {{ __('generic.button_new') }}
             </flux:button>
         </x-slot:buttons>
@@ -141,7 +141,7 @@ new class extends Component {
                                 </div>
                             </flux:table.cell>
                             <flux:table.cell class="text-center">{{ $death->id }}</flux:table.cell>
-                            <flux:table.cell class="font-semibold cursor-pointer" :href="route('cementery.deaths.edit', $death->id)" wire:navigate>
+                            <flux:table.cell class="font-semibold cursor-pointer" :href="route('services.deaths.edit', $death->id)" wire:navigate>
                                 {{ $death->deceased_name }}
                             </flux:table.cell>
                             <flux:table.cell class="text-center">{{ $death->death_date?->format('d/m/Y') }}</flux:table.cell>
@@ -150,7 +150,7 @@ new class extends Component {
                             <flux:table.cell class="text-center hidden md:table-cell">{{ $death->created_at?->format('d/m/Y') }}</flux:table.cell>
                             <flux:table.cell>
                                 <div class="flex gap-2 justify-center">
-                                    <flux:button size="sm" variant="filled" icon="pencil" :href="route('cementery.deaths.edit', $death->id)" wire:navigate />
+                                    <flux:button size="sm" variant="filled" icon="pencil" :href="route('services.deaths.edit', $death->id)" wire:navigate />
                                     <flux:button
                                         size="sm"
                                         variant="danger"

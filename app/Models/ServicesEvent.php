@@ -76,7 +76,9 @@ class ServicesEvent extends Model
 
         $notes = $this->services_events_notes;
         foreach ($notes as $note) {
-            Storage::delete($note->photo);
+            if ($note->photo) {
+                Storage::delete($note->photo);
+            }
         }
         ServicesEventsNote::where('events_id', $this->id)->delete();
 

@@ -46,7 +46,7 @@ new class extends Component
                     <div class="relative aspect-video rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 bg-accent-foreground">
                         <h3 class="md:text-lg font-bold text-center">{{ $event->name }}</h3>
                         <p class="text-center text-xs ">{{ $event->inscription_from->format('d/m/Y') }} - {{ $event->inscription_to->format('d/m/Y') }}</p>
-                        <a href="{{ route('sports.registrations.create', ['events_id' => $event->id]) }}" class="absolute inset-0"></a>
+                        <a href="{{ route('sports.registration-new', ['events_id' => $event->id]) }}" class="absolute inset-0"></a>
                     </div>
                 @empty
                     <flux:card class="col-span-2 p-4 bg-white!" data-flux-card="bg-white dark:bg-neutral-900">
