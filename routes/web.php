@@ -86,6 +86,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('services/event-new', 'pages::services.events.event')->name('services.event-new');
     Route::livewire('services/events/{id}/edit', 'pages::services.events.event')->name('services.events.edit');
 
+    // Social Services - Files
+    Route::livewire('social-services/files', 'pages::social-services.files.index')->name('social-services.files.index');
+    Route::livewire('social-services/file-new', 'pages::social-services.files.file')->name('social-services.file-new');
+    Route::livewire('social-services/files/{id}/edit', 'pages::social-services.files.file')->name('social-services.files.edit');
+
     // QR scanner
     Route::livewire('sports/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('sports.ticket-chop-select');
     Route::livewire('sports/ticket-chop/{type}/{id}', 'pages::qr-scanner.scanner')->name('sports.ticket-chop.scan');

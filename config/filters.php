@@ -216,4 +216,17 @@ return [
             'date' => ['date', null, 'Fecha'],
         ],
     ],
+    'social-services-files' => [
+        [
+            'sort' => 'social_services_files.file_order',
+            'order' => 'desc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+            'date' => [],
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+            'date' => ['date', null, 'Fecha'],
+        ],
+    ],
 ];
