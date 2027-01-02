@@ -33,21 +33,31 @@ class StaffArea extends Model
             ->leftJoin('staff_employees_areas as sea', 'sea.areas_id', 'staff_areas.id')
             ->when($model_id > 0, function ($query) use ($model_id) {
                 return $query->where('staff_areas.id', $model_id);
-            })
-            ->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
-                return $query->where('staff_areas.townhalls_id', $filters['townhalls_id']);
-            })
-            ->when(isset($filters['description']) && ! empty($filters['description']), function ($query) use ($filters) {
-                $query->whereRaw('lower(staff_areas.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
             });
+
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
+
         $oQuery->groupBy('staff_areas.id');
 
         foreach ($sort as $key => $value) {
             $oQuery->orderBy($key, $value);
         }
 
-        // $oQuery->dd();
         return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+    }
+
+    public static function dlApplyFilters(
+        $oQuery,
+        ?array $filters = []
+    ) {
+        $oQuery->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
+            return $query->where('staff_areas.townhalls_id', $filters['townhalls_id']);
+        })
+            ->when(isset($filters['description']) && ! empty($filters['description']), function ($query) use ($filters) {
+                $query->whereRaw('lower(staff_areas.description->"$.'.app()->getLocale().'") COLLATE utf8mb4_unicode_ci like "%'.strtolower($filters['description']).'%"');
+            });
+
+        return $oQuery;
     }
 
     public function delete($do_log = true)
@@ -63,8 +73,18 @@ class StaffArea extends Model
         return $this->hasManyThrough(StaffEmployee::class, StaffEmployeesArea::class, 'areas_id', 'id', 'id', 'employees_id');
     }
 
+    public function owners()
+    {
+        return $this->hasManyThrough(User::class, StaffAreasOwner::class, 'areas_id', 'id', 'id', 'users_id');
+    }
+
     public function staff_employees_areas()
     {
         return $this->hasMany(StaffEmployeesArea::class, 'areas_id', 'id');
+    }
+
+    public function staff_areas_owners()
+    {
+        return $this->hasMany(StaffAreasOwner::class, 'areas_id', 'id');
     }
 }

@@ -91,6 +91,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('social-services/file-new', 'pages::social-services.files.file')->name('social-services.file-new');
     Route::livewire('social-services/files/{id}/edit', 'pages::social-services.files.file')->name('social-services.files.edit');
 
+    // Staff - Employees
+    Route::livewire('staff/employees', 'pages::staff.employees.index')->name('staff.employees.index');
+    Route::livewire('staff/employee-new', 'pages::staff.employees.employee')->name('staff.employee-new');
+    Route::livewire('staff/employees/{id}/edit', 'pages::staff.employees.employee')->name('staff.employees.edit');
+
+    // Staff - Areas
+    Route::livewire('staff/areas', 'pages::staff.areas.index')->name('staff.areas.index');
+    Route::livewire('staff/area-new', 'pages::staff.areas.area')->name('staff.area-new');
+    Route::livewire('staff/areas/{id}/edit', 'pages::staff.areas.area')->name('staff.areas.edit');
+
+    // Staff - Signings
+    Route::livewire('staff/signings', 'pages::staff.signings.index')->name('staff.signings.index');
+
     // QR scanner
     Route::livewire('sports/ticket-chop-select', 'pages::qr-scanner.scanner-select')->name('sports.ticket-chop-select');
     Route::livewire('sports/ticket-chop/{type}/{id}', 'pages::qr-scanner.scanner')->name('sports.ticket-chop.scan');

@@ -124,6 +124,11 @@ return [
     'true' => 'Si',
     'false' => 'No',
 
+    'general' => 'General',
+    'summary' => 'Resumen',
+    'months' => 'Mes|Meses',
+    'years' => 'Año|Años',
+
     'components' => 'Componentes',
     'event' => 'evento',
     'today' => 'Hoy',

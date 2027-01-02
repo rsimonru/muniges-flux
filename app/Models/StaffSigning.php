@@ -49,7 +49,7 @@ class StaffSigning extends Model
                 return $query->where('staff_signings.id', $model_id);
             });
 
-        $oQuery = static::emtApplyFilters($oQuery, $filters);
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
 
         foreach ($sort as $key => $value) {
             $oQuery->orderBy($key, $value);
@@ -60,7 +60,7 @@ class StaffSigning extends Model
         return $result;
     }
 
-    public static function emtApplyFilters(
+    public static function dlApplyFilters(
         $query,
         array $filters = []
     ) {
@@ -114,7 +114,7 @@ class StaffSigning extends Model
             sum(staff_signings.signing_balance) as signing_balance
         ');
 
-        $oQuery = static::emtApplyFilters($oQuery, $filters);
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
 
         if (! empty($group_by)) {
             foreach ($group_by as $group) {

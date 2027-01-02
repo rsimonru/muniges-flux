@@ -15,19 +15,13 @@ class CreateStaffEmployeesFreedaysTable extends Migration
     {
         Schema::create('staff_employees_freedays', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('employees_id');
+            $table->foreignId('employees_id')->constrained('staff_employees');
             $table->dateTime('from_date');
             $table->dateTime('to_date');
-            $table->unsignedBigInteger('reasons_id');
+            $table->foreignId('reasons_id')->constrained('staff_freedays_reasons');
+            $table->foreignId('states_id')->constrained('states');
             $table->string('observations',500)->nullable();
             $table->timestamps();
-
-            $table->foreign('employees_id')
-                ->references('id')
-                ->on('staff_employees');
-            $table->foreign('reasons_id')
-                ->references('id')
-                ->on('staff_freedays_reasons');
         });
     }
 

@@ -32,9 +32,31 @@ class StaffEmployeesFreeday extends Model
         $oQuery = static::select('staff_employees_freedays.*')
             ->when($model_id > 0, function ($query) use ($model_id) {
                 return $query->where('staff_employees_freedays.id', $model_id);
+            });
+
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
+
+        foreach ($sort as $key => $value) {
+            $oQuery->orderBy($key, $value);
+        }
+
+        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+    }
+
+    public static function dlApplyFilters(
+        $oQuery,
+        ?array $filters = []
+    ) {
+        $oQuery->when(isset($filters['employees_id']) && ! empty($filters['employees_id']), function ($query) use ($filters) {
+            return $query->where('staff_employees_freedays.employees_id', $filters['employees_id']);
+        })
+            ->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
+                return $query->whereHas('employee', function ($query) use ($filters) {
+                    return $query->where('townhalls_id', $filters['townhalls_id']);
+                });
             })
-            ->when(isset($filters['employees_id']) && ! empty($filters['employees_id']), function ($query) use ($filters) {
-                return $query->where('staff_employees_freedays.employees_id', $filters['employees_id']);
+            ->when(isset($filters['states_ids']) && ! empty($filters['states_ids']), function ($query) use ($filters) {
+                return $query->whereIn('staff_employees_freedays.states_id', $filters['states_ids']);
             })
             ->when(isset($filters['reasons_id']) && ! empty($filters['reasons_id']), function ($query) use ($filters) {
                 return $query->where('staff_employees_freedays.reasons_id', $filters['reasons_id']);
@@ -51,12 +73,40 @@ class StaffEmployeesFreeday extends Model
                         ->orWhereBetween('staff_employees_freedays.to_date', $filters['date']);
                 });
             });
-        foreach ($sort as $key => $value) {
-            $oQuery->orderBy($key, $value);
+
+        return $oQuery;
+    }
+
+    public static function emtGetSummary(
+        array $filters = [],
+        int $records_in_page = 0,
+        array $group_by = [],
+        ?array $sort = []
+    ) {
+        $oQuery = static::selectRaw('
+            sum(if(staff_employees_freedays.states_id = '.config('constants.states.approved').', 1, 0)) as approved,
+            count(*) as total
+        ')
+            ->join('staff_freedays_reasons as r', 'r.id', 'staff_employees_freedays.reasons_id');
+
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
+
+        if (! empty($group_by)) {
+            foreach ($group_by as $group) {
+                if ($group == 'reasons_id') {
+                    $oQuery->addSelect('staff_employees_freedays.reasons_id', 'r.description->'.app()->getLocale().' as reason');
+                }
+                $oQuery->groupBy($group);
+            }
+
+            foreach ($sort as $key => $value) {
+                $oQuery->orderBy($key, $value);
+            }
+
+            return static::getModelData($oQuery, 0, $records_in_page, [], null);
         }
 
-        // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return $oQuery->first();
     }
 
     public function employee()
@@ -68,5 +118,10 @@ class StaffEmployeesFreeday extends Model
     {
         return $this->hasOne(StaffFreedaysReason::class, 'id', 'reasons_id')
             ->with('color');
+    }
+
+    public function state()
+    {
+        return $this->hasOne(State::class, 'id', 'states_id');
     }
 }

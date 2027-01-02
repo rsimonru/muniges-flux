@@ -34,10 +34,26 @@ class StaffEmployee extends Model
             ->leftJoin('staff_employees_areas as sea', 'sea.employees_id', 'staff_employees.id')
             ->when($model_id > 0, function ($query) use ($model_id) {
                 return $query->where('staff_employees.id', $model_id);
-            })
-            ->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
-                return $query->where('staff_employees.townhalls_id', $filters['townhalls_id']);
-            })
+            });
+
+        $oQuery = static::dlApplyFilters($oQuery, $filters);
+
+        $oQuery->groupBy('staff_employees.id');
+
+        foreach ($sort as $key => $value) {
+            $oQuery->orderBy($key, $value);
+        }
+
+        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+    }
+
+    public static function dlApplyFilters(
+        $oQuery,
+        ?array $filters = []
+    ) {
+        $oQuery->when(isset($filters['townhalls_id']) && ! empty($filters['townhalls_id']), function ($query) use ($filters) {
+            return $query->where('staff_employees.townhalls_id', $filters['townhalls_id']);
+        })
             ->when(isset($filters['states_ids']) && ! empty($filters['states_ids']), function ($query) use ($filters) {
                 return $query->whereIn('staff_employees.states_id', $filters['states_ids']);
             })
@@ -49,16 +65,9 @@ class StaffEmployee extends Model
                     $query2->whereRaw("concat(staff_employees.name, ' ', staff_employees.surname) like '%".$filters['search']."%'")
                         ->orWhere('staff_employees.email', 'like', '%'.$filters['search'].'%');
                 });
-
             });
-        $oQuery->groupBy('staff_employees.id');
 
-        foreach ($sort as $key => $value) {
-            $oQuery->orderBy($key, $value);
-        }
-
-        // $oQuery->dd();
-        return static::getModelData($oQuery, $model_id, $records_in_page, $with);
+        return $oQuery;
     }
 
     public function delete($do_log = true)
@@ -73,6 +82,11 @@ class StaffEmployee extends Model
     public function state()
     {
         return $this->hasOne(State::class, 'id', 'states_id');
+    }
+
+    public function user()
+    {
+        return $this->hasOne(User::class, 'id', 'users_id');
     }
 
     public function areas()

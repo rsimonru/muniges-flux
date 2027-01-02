@@ -229,4 +229,45 @@ return [
             'date' => ['date', null, 'Fecha'],
         ],
     ],
+    'staff-employees' => [
+        [
+            'sort' => 'staff_employees.surname',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+            'areas_id' => '',
+            'states_ids' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+            'areas_id' => ['array', 'Select:staff_areas', 'Área'],
+            'states_ids' => ['array', 'Select:states', 'Estados'],
+        ],
+    ],
+    'staff-areas' => [
+        [
+            'sort' => 'staff_areas.description',
+            'order' => 'asc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+        ],
+    ],
+    'staff-signings' => [
+        [
+            'sort' => 'staff_signings.date',
+            'order' => 'desc',
+            'iPerPage' => config('constants.pagination.DEFAULT_PAGE_RECORDS'),
+            'search' => '',
+            'employees_id' => '',
+            'date' => [],
+        ],
+        [
+            'search' => ['text', null, 'Filtro rápido'],
+            'employees_id' => ['array', 'Select:staff_employees', 'Empleado'],
+            'date' => ['date', null, 'Fecha'],
+        ],
+    ],
 ];

@@ -125,6 +125,11 @@ return [
     'true' => 'Yes',
     'false' => 'No',
 
+    'general' => 'General',
+    'summary' => 'Summary',
+    'months' => 'Month|Months',
+    'years' => 'Year|Years',
+
     'components' => 'Components',
     'event' => 'event',
     'today' => 'Today',
